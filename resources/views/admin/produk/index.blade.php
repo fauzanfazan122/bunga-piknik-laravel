@@ -11,6 +11,12 @@
             Produk</a>
     </div>
 
+    @if (session('success'))
+        <div class="alert alert-success" role="alert">
+            {{ session('success') }}
+        </div>
+    @endif
+
     <div class="card admin-card">
         <div class="card-body border-bottom">
             <div class="row g-2">
@@ -21,9 +27,9 @@
                 </div>
                 <div class="col-md-3"><select class="form-select">
                         <option>Semua kategori</option>
-                        <option>Bunga Segar</option>
-                        <option>Bucket Bunga</option>
-                        <option>Wedding Bucket</option>
+                        @foreach ($kategori as $itemKategori)
+                            <option value="{{ $itemKategori->nama }}">{{ ucwords($itemKategori->nama) }}</option>
+                        @endforeach
                     </select></div>
                 <div class="col-md-2"><select class="form-select">
                         <option>Semua Jenis</option>

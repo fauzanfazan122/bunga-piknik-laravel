@@ -2,8 +2,8 @@
 
     <a href="{{ route('admin') }}"
         class="admin-brand text-decoration-none d-flex justify-content-center align-items-center gap-2 mb-4 brand-text">
-        <p class="d-none d-md-block">BungaPiknik</p>
-        <img src="{{ asset('images/bunga_piknik_logo.png') }}" alt="Logo bunga" class="brand-icon d-md-none img-fluid">
+        <p class="d-none d-lg-block">BungaPiknik</p>
+        <img src="{{ asset('images/bunga_piknik_logo.png') }}" alt="Logo bunga" class="brand-icon d-lg-none img-fluid">
         
     </a>
 

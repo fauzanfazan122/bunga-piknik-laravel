@@ -15,16 +15,20 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        if (!User::where('email', 'test@example.com')->exists()) {
+            User::factory()->create([
+                'nama' => 'Test User',
+                'username' => 'testuser',
+                'email' => 'test@example.com',
+                'no_hp' => '080000000000'
+            ]);
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $this->call(KategoriSeeder::class);
 
-        // panggil admin seeder
-        $this->call([
-            AdminSeeder::class,
-        ]);
+        // panggil admin seeder jika belum ada
+        if (!User::where('username', 'adminbunga')->exists()) {
+            $this->call(AdminSeeder::class);
+        }
     }
 }

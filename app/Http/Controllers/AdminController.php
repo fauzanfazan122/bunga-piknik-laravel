@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Produk;
+use App\Models\Kategori;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 
@@ -34,6 +35,7 @@ class AdminController extends Controller
 
         return view('admin.produk.index', [
             'produk' => $dataProduk,
+            'kategori' => Kategori::orderBy('nama')->get(),
             'title' => 'Produk'
         ]);
     }
@@ -41,6 +43,7 @@ class AdminController extends Controller
     public function createProduk()
     {
         return view('admin.produk.create', [
+            'kategori' => Kategori::orderBy('nama')->get(),
             'title' => 'Tambah Produk'
         ]);
     }
@@ -53,7 +56,7 @@ class AdminController extends Controller
             [
                 'nama' => 'required',
                 'deskripsi' => 'required',
-                'kategori' => 'required',
+                'kategori' => 'required|string|exists:tb_kategori,nama',
                 'jenis' => 'required',
                 'harga' => 'required',
                 'stock' => 'required',
@@ -65,6 +68,7 @@ class AdminController extends Controller
                 'nama.required' => 'Nama produk harus diisi.',
                 'deskripsi.required' => 'Deskripsi produk harus diisi.',
                 'kategori.required' => 'Kategori produk harus diisi.',
+                'kategori.exists' => 'Kategori produk tidak valid.',
                 'jenis.required' => 'Jenis produk harus diisi.',
                 'harga.required' => 'Harga produk harus diisi.',
                 'stock.required' => 'Stok produk harus diisi.',
@@ -103,7 +107,9 @@ class AdminController extends Controller
         // ambil data
         $produk = Produk::where('id', $id)->first();
         return view('admin.produk.edit', [
-            'produk' => $produk
+            'produk' => $produk,
+            'kategori' => Kategori::orderBy('nama')->get(),
+            'title' => 'Edit Produk'
         ]);
     }
 
@@ -114,7 +120,7 @@ class AdminController extends Controller
             [
                 'nama' => 'required',
                 'deskripsi' => 'required',
-                'kategori' => 'required',
+                'kategori' => 'required|string|exists:tb_kategori,nama',
                 'jenis' => 'required',
                 'harga' => 'required',
                 'stock' => 'required',
@@ -126,6 +132,7 @@ class AdminController extends Controller
                 'nama.required' => 'Nama produk harus diisi.',
                 'deskripsi.required' => 'Deskripsi produk harus diisi.',
                 'kategori.required' => 'Kategori produk harus diisi.',
+                'kategori.exists' => 'Kategori produk tidak valid.',
                 'jenis.required' => 'Jenis produk harus diisi.',
                 'harga.required' => 'Harga produk harus diisi.',
                 'stock.required' => 'Stok produk harus diisi.'
@@ -156,6 +163,58 @@ class AdminController extends Controller
         $produk->save();
 
         return redirect()->route('admin.produk.edit', ['id' => $id])->with('success', 'Produk berhasil diperbarui!');
+    }
+
+    public function destroyProduk($id)
+    {
+        // ambil data produk
+        $produk = Produk::findOrFail($id);
+        $gambar = $produk->gambar;
+
+        // hapus data produk
+        $produk->delete();
+
+        // hapus gambar produk
+        if ($gambar) {
+            Storage::disk('public')->delete($gambar);
+        }
+
+        return redirect()->route('admin.produk.index')->with('success', 'Produk berhasil dihapus.');
+    }
+
+    public function storeKategori(Request $request)
+    {
+        // rapikan nama kategori agar tidak berbeda hanya karena huruf besar atau spasi
+        $request->merge([
+            'nama' => mb_strtolower(trim((string) $request->input('nama')))
+        ]);
+
+        // validasi input
+        $validasi = $request->validate(
+            [
+                'nama' => 'required|string|max:100|unique:tb_kategori,nama'
+            ],
+            [
+                'nama.required' => 'Nama kategori harus diisi.',
+                'nama.max' => 'Nama kategori maksimal 100 karakter.',
+                'nama.unique' => 'Kategori tersebut sudah tersedia.'
+            ]
+        );
+
+        // simpan kategori
+        $kategori = Kategori::create($validasi);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Kategori berhasil ditambahkan.',
+                'kategori' => [
+                    'nama' => $kategori->nama,
+                    'label' => ucwords($kategori->nama)
+                ]
+            ], 201);
+        }
+
+        return back()->with('success', 'Kategori berhasil ditambahkan.');
     }
 
     public function stok()

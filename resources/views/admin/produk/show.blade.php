@@ -16,10 +16,18 @@
             </div>
 
 
-            <a href="{{ route('admin.produk.edit', $produk->id) }}" class="btn btn-primary"><i
-                    class="bi bi-pencil me-2"></i>Edit
-                Produk
-            </a>
+            <div class="d-md-flex d-none gap-2">
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalHapusProduk">
+                    <i class="bi bi-trash me-2"></i>Hapus
+                </button>
+
+                <a href="{{ route('admin.produk.edit', $produk->id) }}" class="btn btn-primary"><i
+                        class="bi bi-pencil me-2"></i>Edit
+                    Produk
+                </a>
+            </div>
+
+
         </div>
     </div>
     <div class="card admin-card">
@@ -59,6 +67,42 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3 d-md-none d-block gap-2">
+
+        <a href="{{ route('admin.produk.edit', $produk->id) }}" class="mb-2 btn btn-primary d-block"><i
+                class="bi bi-pencil me-2"></i>Edit
+            Produk
+        </a>
+
+        <button type="button" class="btn btn-danger d-block w-100" data-bs-toggle="modal" data-bs-target="#modalHapusProduk">
+            <i class="bi bi-trash me-2"></i>Hapus
+        </button>
+    </div>
+
+    <div class="modal fade" id="modalHapusProduk" tabindex="-1" aria-labelledby="judulModalHapusProduk" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form action="{{ route('admin.produk.destroy', $produk->id) }}" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="judulModalHapusProduk">Konfirmasi Hapus Produk</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body">
+                        Apakah Anda yakin ingin menghapus produk <strong>{{ $produk->nama }}</strong>? Tindakan ini tidak dapat dibatalkan.
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-2"></i>Ya, hapus produk
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

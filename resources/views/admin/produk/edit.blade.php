@@ -37,15 +37,19 @@
                             <p class="mt-2 text-danger">{{ $message }}</p>
                         @enderror
                     </div>
-                    <div class="col-md-4"><label class="form-label">Kategori</label>
+                    <div class="col-md-4"><label for="kategori" class="form-label">Kategori</label>
 
-                        <select name="kategori" class="form-select">
-                            <option {{ $produk->kategori == 'bunga segar' ? 'selected' : '' }} value="bunga segar">Bunga
-                                Segar</option>
-                            <option {{ $produk->kategori == 'bucket bunga' ? 'selected' : '' }} value="bucket bunga">
-                                Bucket Bunga</option>
-                            <option {{ $produk->kategori == 'wedding bucket' ? 'selected' : '' }} value="wedding bucket">
-                                Wedding Bucket</option>
+                        <select id="kategori" name="kategori" class="form-select" required>
+                            @foreach ($kategori as $itemKategori)
+                                <option value="{{ $itemKategori->nama }}"
+                                    @selected(old('kategori', $produk->kategori) == $itemKategori->nama)>
+                                    {{ ucwords($itemKategori->nama) }}
+                                </option>
+                            @endforeach
+                            @if (!$kategori->contains('nama', $produk->kategori))
+                                <option value="{{ $produk->kategori }}" selected>{{ ucwords($produk->kategori) }}</option>
+                            @endif
+                            <option value="__tambah_kategori__">+ Tambah kategori baru</option>
                         </select>
                         @error('kategori')
                             <p class="mt-2 text-danger">{{ $message }}</p>
@@ -90,4 +94,5 @@
             </div>
         </form>
     </div>
+    @include('admin.produk.kategori-modal')
 @endsection

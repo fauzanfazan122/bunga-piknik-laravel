@@ -33,15 +33,15 @@
                     </div>
 
                     <div class="row g-3">
-                        <div class="col-md-6"><label class="form-label">Kategori</label><select name="kategori"
-                                class="form-select">
+                        <div class="col-md-6"><label for="kategori" class="form-label">Kategori</label><select id="kategori" name="kategori"
+                                class="form-select" required>
                                 <option value="">Pilih kategori</option>
-                                <option {{ old('kategori') == 'bunga segar' ? 'selected' : '' }} value="bunga segar">Bunga
-                                    Segar</option>
-                                <option {{ old('kategori') == 'bucket bunga' ? 'selected' : '' }} value="bucket bunga">
-                                    Bucket Bunga</option>
-                                <option {{ old('kategori') == 'wedding bucket' ? 'selected' : '' }} value="wedding bucket">
-                                    Wedding Bucket</option>
+                                @foreach ($kategori as $itemKategori)
+                                    <option value="{{ $itemKategori->nama }}" @selected(old('kategori') == $itemKategori->nama)>
+                                        {{ ucwords($itemKategori->nama) }}
+                                    </option>
+                                @endforeach
+                                <option value="__tambah_kategori__">+ Tambah kategori baru</option>
                             </select>
                             @error('kategori')
                                 <p class="mt-2 text-danger">{{ $message }}</p>
@@ -99,4 +99,5 @@
         </form>
 
     </div>
+    @include('admin.produk.kategori-modal')
 @endsection

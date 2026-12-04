@@ -63,6 +63,9 @@ Route::get('admin/produk/create', [AdminController::class, "createProduk"])->nam
 // admin produk store
 Route::post('admin/produk', [AdminController::class, "storeProduk"])->name("admin.produk.store")->middleware('admin');
 
+// admin kategori
+Route::post('admin/kategori', [AdminController::class, "storeKategori"])->name("admin.kategori.store")->middleware('admin');
+
 // admin detail produk
 Route::get('admin/produk/{id}', [AdminController::class, "showProduk"])->name('admin.produk.show')->middleware('admin');
 
@@ -71,6 +74,9 @@ Route::get('admin/produk/edit/{id}', [AdminController::class, "editProduk"])->na
 
 // admin update produk
 Route::post('admin/produk/update/{id}', [AdminController::class, "updateProduk"])->name('admin.produk.update')->middleware('admin');
+
+// admin hapus produk
+Route::delete('admin/produk/{id}', [AdminController::class, "destroyProduk"])->name('admin.produk.destroy')->middleware('admin');
 
 
 // admin stok
