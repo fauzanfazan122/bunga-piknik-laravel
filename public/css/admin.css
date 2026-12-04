@@ -1,31 +1,24 @@
-:root {
-    --admin-primary: #5267d9;
-    --admin-dark: #20243a;
-    --admin-muted: #85899b;
-    --admin-bg: #f6f7fb;
-}
-
-body {
-    background: var(--admin-bg);
-    color: #292d3e;
-    font-size: 14px;
-}
-
-.brand-icon{
-    width: 5rem;
+.admin-body {
+    background-color: var(--app-admin-background);
+    color: var(--app-admin-text);
 }
 
 .admin-sidebar {
-    width: 250px;
-    height: 100vh;
-    background: #fff;
-    border-right: 1px solid #eceef4;
     position: sticky;
     top: 0;
+    width: 250px;
+    height: 100vh;
+    flex-shrink: 0;
+    background-color: var(--app-surface);
+    border-right: 1px solid var(--app-border-soft);
+}
+
+.admin-sidebar .brand-icon {
+    width: 5rem;
 }
 
 .admin-brand {
-    color: var(--admin-primary);
+    color: var(--app-primary);
     font-size: 20px;
     font-weight: 700;
 }
@@ -34,17 +27,17 @@ body {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 11px 14px;
-    color: #73788c;
-    text-decoration: none;
-    border-radius: 9px;
     margin-bottom: 4px;
+    padding: 11px 14px;
+    border-radius: 9px;
+    color: var(--app-admin-muted);
+    text-decoration: none;
 }
 
 .admin-nav-link:hover,
 .admin-nav-link.active {
-    background: #eef0ff;
-    color: var(--admin-primary);
+    background-color: var(--app-primary-soft);
+    color: var(--app-primary);
 }
 
 .admin-nav-link i {
@@ -52,16 +45,16 @@ body {
 }
 
 .btn-logout:hover {
-    background: #f8d7da;
-    color: #842029;
+    background-color: var(--app-danger-soft);
+    color: var(--app-danger-strong);
 }
 
 .admin-topbar {
-    top: 0;
     position: sticky;
+    top: 0;
     min-height: 72px;
-    background: #fff;
-    border-bottom: 1px solid #eceef4;
+    background-color: var(--app-surface);
+    border-bottom: 1px solid var(--app-border-soft);
 }
 
 .admin-content {
@@ -69,33 +62,33 @@ body {
 }
 
 .admin-card {
-    border: 1px solid #eceef4;
+    border: 1px solid var(--app-border-soft);
     border-radius: 13px;
-    box-shadow: 0 3px 14px rgba(36, 44, 85, 0.035);
+    box-shadow: 0 3px 14px rgba(var(--app-shadow-rgb), 0.04);
+}
+
+.admin-card .card-header {
+    background-color: var(--app-surface);
+    border-bottom: 1px solid var(--app-border-soft);
 }
 
 .place-items-center {
     place-items: center;
 }
 
-.admin-card .card-header {
-    background: #fff;
-    border-bottom: 1px solid #f0f1f5;
-}
-
 .produk-gambar {
+    display: grid;
     width: 50px;
     height: 50px;
     place-items: center;
-    border-radius: 12px;
     overflow: hidden;
     border-radius: 10px;
 }
 
 .table thead th {
-    color: var(--admin-muted);
-    font-weight: 500;
+    color: var(--app-admin-muted);
     font-size: 12px;
+    font-weight: 500;
     border-bottom-width: 1px;
 }
 
@@ -103,43 +96,47 @@ body {
     vertical-align: middle;
 }
 
+.breadcrumb {
+    --bs-breadcrumb-divider: "›";
+}
+
 .admin-avatar {
+    display: grid;
     width: 38px;
     height: 38px;
-    display: grid;
     place-items: center;
     border-radius: 50%;
-    background: #eef0ff;
-    color: var(--admin-primary);
+    background-color: var(--app-primary-soft);
+    color: var(--app-primary);
     font-weight: 600;
 }
 
 .chart-placeholder {
+    position: relative;
     height: 230px;
+    overflow: hidden;
     border-radius: 10px;
     background: repeating-linear-gradient(
         to bottom,
-        #fff 0,
-        #fff 45px,
-        #eef0f5 46px,
-        #fff 47px
+        var(--app-surface) 0,
+        var(--app-surface) 45px,
+        var(--app-border-soft) 46px,
+        var(--app-surface) 47px
     );
-    position: relative;
-    overflow: hidden;
 }
 
-.chart-placeholder:after {
-    content: "";
+.chart-placeholder::after {
     position: absolute;
     inset: 35% 0 0;
     background: linear-gradient(
         165deg,
         transparent 0 27%,
-        #5267d9 27.5% 28.3%,
+        var(--app-primary) 27.5% 28.3%,
         transparent 28.8% 43%,
-        #77c8ac 43.5% 44.3%,
+        var(--app-chart-accent) 43.5% 44.3%,
         transparent 44.8%
     );
+    content: "";
 }
 
 @media (max-width: 991.98px) {

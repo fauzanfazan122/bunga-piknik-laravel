@@ -23,7 +23,7 @@
     @yield('css')
 </head>
 
-<body>
+<body class="admin-body">
     <div class="d-flex min-vh-100">
         @include('admin.partials.sidebar')
 

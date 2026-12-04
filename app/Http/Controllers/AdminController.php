@@ -171,12 +171,42 @@ class AdminController extends Controller
             'title' => 'Kelola Transaksi'
         ]);
     }
-    public function pelanggan()
+    public function pelanggan(Request $request)
     {
+        $request->validate([
+            'cari' => 'nullable|string|max:100'
+        ]);
+
+        $cari = $request->query('cari');
+        $pelanggan = User::where('role', 'pelanggan')
+            ->when($cari, function ($query, $cari) {
+                $query->where(function ($query) use ($cari) {
+                    $query->where('nama', 'like', '%' . $cari . '%')
+                        ->orWhere('email', 'like', '%' . $cari . '%')
+                        ->orWhere('no_hp', 'like', '%' . $cari . '%');
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
         return view('admin.pelanggan.index', [
-            'title' => 'Kelola Pelanggan'
+            'title' => 'Kelola Pelanggan',
+            'pelanggan' => $pelanggan,
+            'cari' => $cari
         ]);
     }
+
+    public function showPelanggan($id)
+    {
+        // ambil data
+        $pelanggan = User::where('role', 'pelanggan')->findOrFail($id);
+        return view('admin.pelanggan.show', [
+            'title' => 'Detail Pelanggan',
+            'pelanggan' => $pelanggan
+        ]);
+    }
+
     public function laporan()
     {
         return view('admin.laporan.index', [

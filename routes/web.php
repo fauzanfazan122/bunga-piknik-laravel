@@ -35,11 +35,20 @@ Route::get('kontak', function () {
    ]);
 })->name("kontak");
 
-// login
-Route::get('login', [AuthController::class, "login"])->name("login");
+// autentikasi pengunjung
+Route::middleware('guest-only')->group(function () {
+   // login
+   Route::get('login', [AuthController::class, "login"])->name("login");
 
-// proses login`
-Route::post('proses-login', [AuthController::class, "prosesLogin"])->name("proses.login");
+   // proses login
+   Route::post('proses-login', [AuthController::class, "prosesLogin"])->name("proses.login");
+
+   // register
+   Route::get('register', [AuthController::class, "register"])->name("register");
+
+   // proses register
+   Route::post('proses-register', [AuthController::class, "prosesRegister"])->name("proses.register");
+});
 
 // admin
 Route::get('admin', [AdminController::class, "index"])->name("admin")->middleware('admin');
@@ -73,6 +82,10 @@ Route::get('admin/transaksi', [AdminController::class, "transaksi"])->name("admi
 // admin pelanggan
 Route::get('admin/pelanggan', [AdminController::class, "pelanggan"])->name("admin.pelanggan.index")->middleware('admin');
 
+// admin pelanggan
+Route::get('admin/pelanggan/{id}', [AdminController::class, "showPelanggan"])->name("admin.pelanggan.show")->middleware('admin');
+
+
 // admin laporan
 Route::get('admin/laporan', [AdminController::class, "laporan"])->name("admin.laporan.index")->middleware('admin');
 
@@ -82,8 +95,6 @@ Route::get('admin/pengaturan', [AdminController::class, "pengaturan"])->name("ad
 // logout
 Route::get('admin/logout', [AuthController::class, "logout"])->name("admin.logout")->middleware('admin');
 
-// testing
-Route::get('tes', function (Request $request) {
-   $pesan = $request->all();
-   return "produk yang di cari adalah : " . $pesan['nama'];
-});
+
+// tes
+Route::get('logout', [AuthController::class, "logout"])->name("logout")->middleware('auth');

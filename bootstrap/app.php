@@ -6,6 +6,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 
 // daftarkan middelware admin
 use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\GuestMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // middleware admin
         $middleware->alias([
             'admin' => AdminMiddleware::class,
+            'guest-only' => GuestMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

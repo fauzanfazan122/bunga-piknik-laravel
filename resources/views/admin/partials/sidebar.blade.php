@@ -21,7 +21,7 @@
             class="admin-nav-link {{ request()->routeIs('admin.stok.index') ? 'active' : '' }} " title="Stok"><i
                 class="bi bi-inboxes"></i><span class="nav-label">Manajemen Stok</span></a>
         <a href="{{ route('admin.pelanggan.index') }}"
-            class="admin-nav-link {{ request()->routeIs('admin.pelanggan.index') ? 'active' : '' }}"
+            class="admin-nav-link {{ request()->routeIs('admin.pelanggan.*') ? 'active' : '' }}"
             title="Pelanggan"><i class="bi bi-people"></i><span class="nav-label">Pelanggan</span></a>
         <a href="{{ route('admin.transaksi.index') }}"
             class="admin-nav-link {{ request()->routeIs('admin.transaksi.index') ? 'active' : '' }}"

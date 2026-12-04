@@ -11,7 +11,7 @@
 
             <!-- Brand -->
             <div class="text-center mb-4">
-                <div class="brand-icon mx-auto mb-3">
+                <div class="auth-brand-icon mx-auto mb-3">
                     <img src="{{ asset('images/bunga_piknik_logo.png') }}" alt="Logo bunga " class="img-fluid">
                 </div>
 
@@ -22,6 +22,12 @@
             <!-- Login Card -->
             <div class="card login-card">
                 <div class="card-body p-4">
+
+                    @if (session('success'))
+                        <div class="alert alert-success" role="alert">
+                            {{ session('success') }}
+                        </div>
+                    @endif
 
                     <h2 class="text-center fs-5 fw-bold mb-4">
                         Masuk Ke Akun Anda
@@ -42,7 +48,7 @@
                                 </span>
 
                                 <input type="text" class="form-control" id="username" name="username"
-                                    placeholder="Masukkan username">
+                                    value="{{ old('username') }}" placeholder="Masukkan username" autocomplete="username">
                             </div>
                         </div>
 
@@ -72,7 +78,7 @@
                                 </label>
                             </div>
 
-                            <a href="#" class="small text-decoration-none">
+                            <a href="" class="text-primary small text-decoration-none">
                                 Lupa Password?
                             </a>
                         </div>
@@ -91,7 +97,7 @@
                         <!-- Register Link -->
                         <p class="text-center text-secondary mt-4 mb-0">
                             Belum memiliki akun?
-                            <a href="#" class="text-decoration-none fw-semibold">
+                            <a href="{{ route('register') }}" class="text-primary text-decoration-none fw-semibold">
                                 Daftar di sini
                             </a>
                         </p>
