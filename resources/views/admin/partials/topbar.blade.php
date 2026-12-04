@@ -11,7 +11,7 @@
         <div class="d-flex align-items-center gap-2">
             <div class="admin-avatar">AD</div>
             <div class="d-none d-md-block">
-                <div class="fw-semibold">Administrator</div>
+                <div class="fw-semibold">{{ Auth::user()->username }}</div>
                 <div class="text-secondary small">Admin</div>
             </div>
         </div>

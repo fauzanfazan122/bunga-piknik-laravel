@@ -51,8 +51,9 @@
                         <tr>
                             <td class="ps-3">
                                 <div class="d-flex align-items-center gap-2">
-                                    <div class="produk-gambar bg-danger-subtle text-danger"><img src="{{ asset('storage/' . $items->gambar) }}"
-                                            alt="{{ $items->nama }}" class="img-fluid"></div>
+                                    <div class="produk-gambar bg-danger-subtle text-danger"><img
+                                            src="{{ asset('storage/' . $items->gambar) }}" alt="{{ $items->nama }}"
+                                            class="img-fluid h-100 object-fit-cover"></div>
                                     <span class="fw-semibold">{{ $items->nama }}</span>
                                 </div>
                             </td>
@@ -60,7 +61,10 @@
                             <td>{{ $items->jenis }}</td>
                             <td>Rp {{ number_format($items->harga, 0, ',', '.') }}</td>
                             <td>{{ $items->stock }}</td>
-                            <td><a href="#" class="btn btn-sm btn-light"><i class="bi bi-three-dots"></i></a></td>
+                            <td>
+                                <a href="{{ route('admin.produk.show', $items->id) }}" class="btn btn-sm btn-light"><i
+                                        class="bi bi-three-dots"></i></a>
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>

@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
 
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    
 
     {{-- custom CSS --}}
     @yield('css')
@@ -36,7 +37,7 @@
                 <a class="navbar-brand text-primary fw-bold" href="#">BungaPiknik</a>
 
                 <div class="d-flex align-items-center gap-3">
-                    <a class="d-lg-none d-md-inline-block btn btn-primary" href="#">Login</a>
+                    <a class="d-lg-none d-md-inline-block btn btn-primary" href="{{ route('login') }}">Login</a>
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                         aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                         <span class="navbar-toggler-icon"></span>

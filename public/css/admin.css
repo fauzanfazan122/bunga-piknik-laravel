@@ -11,6 +11,10 @@ body {
     font-size: 14px;
 }
 
+.brand-icon{
+    width: 5rem;
+}
+
 .admin-sidebar {
     width: 250px;
     height: 100vh;

@@ -34,12 +34,15 @@
                     </div>
 
                     <div class="row g-3">
-                        <div class="col-md-6"><label class="form-label">Kategori</label><select
-                                value="{{ old('kategori') }}" name="kategori" class="form-select">
+                        <div class="col-md-6"><label class="form-label">Kategori</label><select name="kategori"
+                                class="form-select">
                                 <option value="">Pilih kategori</option>
-                                <option value="bunga segar">Bunga Segar</option>
-                                <option value="bucket bunga">Bucket Bunga</option>
-                                <option value="wedding bucket">Wedding Bucket</option>
+                                <option {{ old('kategori') == 'bunga segar' ? 'selected' : '' }} value="bunga segar">Bunga
+                                    Segar</option>
+                                <option {{ old('kategori') == 'bucket bunga' ? 'selected' : '' }} value="bucket bunga">
+                                    Bucket Bunga</option>
+                                <option {{ old('kategori') == 'wedding bucket' ? 'selected' : '' }} value="wedding bucket">
+                                    Wedding Bucket</option>
                             </select>
                             @error('kategori')
                                 <p class="mt-2 text-danger">{{ $message }}</p>
@@ -48,15 +51,18 @@
 
                         <div class="col-md-6"><label class="form-label">Jenis</label><select value="{{ old('jenis') }}"
                                 name="jenis" class="form-select">
-                                <option value="penjualan">Penjualan</option>
-                                <option value="penyewaan">Penyewaan</option>
+                                <option {{ old('jenis') == 'penjualan' ? 'selected' : '' }} value="penjualan">Penjualan
+                                </option>
+                                <option {{ old('jenis') == 'penyewaan' ? 'selected' : '' }} value="penyewaan">Penyewaan
+                                </option>
                             </select>
                             @error('jenis')
                                 <p class="mt-2 text-danger">{{ $message }}</p>
                             @enderror
                         </div>
-                        <div class="col-md-6"><label class="form-label">Harga (Rp)</label><input value="{{ old('harga') }}"
-                                name="harga" type="number" class="form-control" placeholder="250000">
+                        <div class="col-md-6"><label class="form-label">Harga (Rp)</label><input
+                                value="{{ old('harga') }}" name="harga" type="number" class="form-control"
+                                placeholder="250000">
                             @error('harga')
                                 <p class="mt-2 text-danger">{{ $message }}</p>
                             @enderror
@@ -88,7 +94,7 @@
                     </div>
                 </div>
             </div>
-            <div class="d-flex justify-content-end gap-2 border-top mt-4 pt-3"><a href="#"
+            <div class="d-flex justify-content-end gap-2 border-top mt-4 pt-3"><a href="{{ route('admin.produk.index') }}"
                     class="btn btn-light">Batal</a><button class="btn btn-primary">Simpan Produk</button></div>
 
         </form>

@@ -1,7 +1,10 @@
 <aside class="admin-sidebar flex-shrink-0 p-3 p-lg-4">
 
     <a href="{{ route('admin') }}"
-        class="admin-brand text-decoration-none d-flex justify-content-center align-items-center gap-2 mb-4 brand-text">BungaPiknik
+        class="admin-brand text-decoration-none d-flex justify-content-center align-items-center gap-2 mb-4 brand-text">
+        <p class="d-none d-md-block">BungaPiknik</p>
+        <img src="{{ asset('images/bunga_piknik_logo.png') }}" alt="Logo bunga" class="brand-icon d-md-none img-fluid">
+        
     </a>
 
     <div class="sidebar-caption text-uppercase text-secondary small fw-semibold mb-2">Menu utama</div>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Produk;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
@@ -88,12 +89,82 @@ class AdminController extends Controller
         return redirect()->route('admin.produk.create')->with('success', 'Produk berhasil ditambahkan!');
     }
 
+    public function showProduk($id)
+    {
+        // ambil data
+        $produk = Produk::where('id', $id)->first();
+        return view('admin.produk.show', [
+            'produk' => $produk
+        ]);
+    }
+
+    public function editProduk($id)
+    {
+        // ambil data
+        $produk = Produk::where('id', $id)->first();
+        return view('admin.produk.edit', [
+            'produk' => $produk
+        ]);
+    }
+
+    public function updateProduk(Request $request, $id)
+    {
+        // validasi input
+        $validasi = $request->validate(
+            [
+                'nama' => 'required',
+                'deskripsi' => 'required',
+                'kategori' => 'required',
+                'jenis' => 'required',
+                'harga' => 'required',
+                'stock' => 'required',
+                'gambar' => 'nullable'
+            ],
+
+            // pesan error
+            [
+                'nama.required' => 'Nama produk harus diisi.',
+                'deskripsi.required' => 'Deskripsi produk harus diisi.',
+                'kategori.required' => 'Kategori produk harus diisi.',
+                'jenis.required' => 'Jenis produk harus diisi.',
+                'harga.required' => 'Harga produk harus diisi.',
+                'stock.required' => 'Stok produk harus diisi.'
+            ]
+        );
+
+        // ambil data produk
+        $produk = Produk::where('id', $id)->first();
+
+        // simpan gambar jika ada
+        if ($request->hasFile('gambar')) {
+            // hapus gambar lama
+            Storage::disk('public')->delete($produk->gambar);
+        
+            // simpan
+            $gambar = $validasi['gambar']->store('produk', 'public');
+
+            $produk->gambar = $gambar;
+        }
+
+        // update data ke database
+        $produk->nama = $validasi['nama'];
+        $produk->deskripsi = $validasi['deskripsi'];
+        $produk->kategori = $validasi['kategori'];
+        $produk->jenis = $validasi['jenis'];
+        $produk->harga = $validasi['harga'];
+        $produk->stock = $validasi['stock'];
+        $produk->save();
+
+        return redirect()->route('admin.produk.edit', ['id' => $id])->with('success', 'Produk berhasil diperbarui!');
+    }
+
     public function stok()
     {
         return view('admin.stok.index', [
             'title' => 'Kelola Stok'
         ]);
     }
+
     public function transaksi()
     {
         return view('admin.transaksi.index', [
