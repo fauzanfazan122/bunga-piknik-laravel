@@ -18,29 +18,14 @@ class AdminController extends Controller
 {
     public function index()
     {
-        $periode = collect(range(6, 0))
-            ->mapWithKeys(fn ($hari) => [now()->subDays($hari)->toDateString() => 0]);
-        $penjualanMingguan = Pesanan::where('status_pembayaran', 'terverifikasi')
-            ->whereDate('created_at', '>=', now()->subDays(6)->toDateString())
-            ->get()
-            ->groupBy(fn ($pesanan) => $pesanan->created_at->toDateString())
-            ->map(fn ($pesanan) => $pesanan->sum('total'));
-        $grafikPenjualan = $periode->merge($penjualanMingguan);
-        $nilaiMaksimumGrafik = max(1, (float) $grafikPenjualan->max());
-        $jumlahHariGrafik = max(1, $grafikPenjualan->count() - 1);
-        $titikGrafik = [];
-        $indeksGrafik = 0;
-
-        foreach ($grafikPenjualan as $tanggal => $jumlah) {
-            $titikGrafik[] = [
-                'x' => round(40 + (620 * $indeksGrafik / $jumlahHariGrafik), 2),
-                'y' => round(198 - (160 * (float) $jumlah / $nilaiMaksimumGrafik), 2),
-                'jumlah' => (float) $jumlah,
-                'tanggal' => \Illuminate\Support\Carbon::parse($tanggal)->format('d M Y'),
-                'hari' => \Illuminate\Support\Carbon::parse($tanggal)->format('D')
-            ];
-            $indeksGrafik++;
-        }
+        $tanggalAkhir = now()->startOfDay();
+        $tanggalAwal = $tanggalAkhir->copy()->subDays(6);
+        $pesananGrafik = Pesanan::where('status_pembayaran', 'terverifikasi')
+            ->whereDate('created_at', '>=', $tanggalAwal->toDateString())
+            ->whereDate('created_at', '<=', $tanggalAkhir->toDateString())
+            ->get();
+        $titikGrafik = $this->buatTitikGrafik($pesananGrafik, $tanggalAwal, $tanggalAkhir, 7);
+        $dataPie = $this->dataProdukGrafik();
 
         return view('admin.dashboard', [
             'title' => 'Admin Dashboard',
@@ -49,10 +34,11 @@ class AdminController extends Controller
             'pesananBaru' => Pesanan::where('status', 'menunggu_pembayaran')->count(),
             'pendapatan' => Pesanan::where('status_pembayaran', 'terverifikasi')->sum('total'),
             'pesananTerbaru' => Pesanan::with('pelanggan')->latest()->take(5)->get(),
-            'produkTerlaris' => DetailPesanan::select('nama_produk', DB::raw('SUM(jumlah) as total_terjual'))
-                ->groupBy('nama_produk')->orderByDesc('total_terjual')->take(3)->get(),
             'titikGrafik' => $titikGrafik,
-            'nilaiMaksimumGrafik' => $nilaiMaksimumGrafik
+            'nilaiGrafik' => $pesananGrafik->sum('total'),
+            'produkGrafik' => $dataPie['items'],
+            'pieGradient' => $dataPie['gradient'],
+            'totalProdukGrafik' => $dataPie['total'],
         ]);
     }
     public function produk(Request $request)
@@ -540,6 +526,7 @@ class AdminController extends Controller
                 'query' => $request->query()
             ]
         );
+        $dataPie = $this->dataProdukGrafik($filter);
 
         return view('admin.laporan.index', [
             'title' => 'Kelola Laporan',
@@ -549,7 +536,15 @@ class AdminController extends Controller
             'totalPendapatan' => $dataPesanan->sum('total'),
             'jumlahPenjualan' => $dataPesanan->where('jenis', 'penjualan')->count(),
             'jumlahPenyewaan' => $dataPesanan->where('jenis', 'penyewaan')->count(),
-            'rataRataPesanan' => $dataPesanan->isEmpty() ? 0 : $dataPesanan->avg('total')
+            'rataRataPesanan' => $dataPesanan->isEmpty() ? 0 : $dataPesanan->avg('total'),
+            'titikGrafik' => $this->buatTitikGrafik(
+                $dataPesanan,
+                \Illuminate\Support\Carbon::parse($filter['dari']),
+                \Illuminate\Support\Carbon::parse($filter['sampai'])
+            ),
+            'produkGrafik' => $dataPie['items'],
+            'pieGradient' => $dataPie['gradient'],
+            'totalProdukGrafik' => $dataPie['total'],
         ]);
     }
 
@@ -584,6 +579,116 @@ class AdminController extends Controller
             ->when($filter['jenis'] !== 'semua', fn ($query) => $query->where('jenis', $filter['jenis']))
             ->orderBy('created_at')
             ->get();
+    }
+
+    private function buatTitikGrafik($pesanan, $tanggalAwal, $tanggalAkhir, int $maksimumTitik = 31): array
+    {
+        $tanggalAwal = $tanggalAwal->copy()->startOfDay();
+        $tanggalAkhir = $tanggalAkhir->copy()->startOfDay();
+        $jumlahHari = max(1, (int) $tanggalAwal->diffInDays($tanggalAkhir) + 1);
+        $jarakHari = max(1, (int) ceil($jumlahHari / $maksimumTitik));
+        $jumlahTitik = (int) ceil($jumlahHari / $jarakHari);
+        $nilaiPerTitik = array_fill(0, $jumlahTitik, 0.0);
+        $labelPerTitik = [];
+
+        for ($indeks = 0; $indeks < $jumlahTitik; $indeks++) {
+            $awal = $tanggalAwal->copy()->addDays($indeks * $jarakHari);
+            $akhir = $awal->copy()->addDays($jarakHari - 1);
+            if ($akhir->gt($tanggalAkhir)) {
+                $akhir = $tanggalAkhir->copy();
+            }
+
+            $labelPerTitik[$indeks] = $jarakHari === 1
+                ? $awal->format('d M')
+                : $awal->format('d M') . '–' . $akhir->format('d M');
+        }
+
+        foreach ($pesanan as $item) {
+            $tanggalPesanan = $item->created_at->copy()->startOfDay();
+            if ($tanggalPesanan->lt($tanggalAwal) || $tanggalPesanan->gt($tanggalAkhir)) {
+                continue;
+            }
+
+            $selisihHari = (int) $tanggalAwal->diffInDays($tanggalPesanan);
+            $indeks = min($jumlahTitik - 1, intdiv($selisihHari, $jarakHari));
+            $nilaiPerTitik[$indeks] += (float) $item->total;
+        }
+
+        $maksimum = max(1, ...$nilaiPerTitik);
+        $jarakLabel = max(1, (int) ceil(max(0, $jumlahTitik - 1) / 6));
+        $titikGrafik = [];
+
+        foreach ($nilaiPerTitik as $indeks => $jumlah) {
+            $tanggal = $tanggalAwal->copy()->addDays($indeks * $jarakHari);
+            $titikGrafik[] = [
+                'x' => round($jumlahTitik === 1 ? 350 : 40 + (620 * $indeks / ($jumlahTitik - 1)), 2),
+                'y' => round(198 - (160 * $jumlah / $maksimum), 2),
+                'jumlah' => $jumlah,
+                'tanggal' => $labelPerTitik[$indeks],
+                'label' => $labelPerTitik[$indeks],
+                'hari' => $tanggal->format('D'),
+                'tampilkan_label' => $indeks === 0 || $indeks === $jumlahTitik - 1 || $indeks % $jarakLabel === 0,
+            ];
+        }
+
+        return $titikGrafik;
+    }
+
+    private function dataProdukGrafik(array $filter = []): array
+    {
+        $produk = DetailPesanan::query()
+            ->select('nama_produk', DB::raw('SUM(jumlah) as jumlah'))
+            ->whereHas('pesanan', function ($query) use ($filter) {
+                $query->where('status_pembayaran', 'terverifikasi')
+                    ->when($filter['dari'] ?? null, fn ($query, $tanggal) => $query->whereDate('created_at', '>=', $tanggal))
+                    ->when($filter['sampai'] ?? null, fn ($query, $tanggal) => $query->whereDate('created_at', '<=', $tanggal))
+                    ->when(($filter['jenis'] ?? 'semua') !== 'semua', fn ($query) => $query->where('jenis', $filter['jenis']));
+            })
+            ->groupBy('nama_produk')
+            ->orderByDesc('jumlah')
+            ->get();
+
+        $total = (int) $produk->sum('jumlah');
+        $warna = [
+            'var(--admin-chart-color-1)',
+            'var(--admin-chart-color-2)',
+            'var(--admin-chart-color-3)',
+            'var(--admin-chart-color-4)',
+            'var(--admin-chart-color-5)',
+            'var(--admin-chart-color-6)',
+        ];
+        $items = $produk->take(5)->map(fn ($item, $indeks) => [
+            'nama' => $item->nama_produk,
+            'jumlah' => (int) $item->jumlah,
+            'warna' => $warna[$indeks],
+        ])->values()->all();
+        $jumlahLainnya = (int) $produk->slice(5)->sum('jumlah');
+
+        if ($jumlahLainnya > 0) {
+            $items[] = [
+                'nama' => 'Produk lainnya',
+                'jumlah' => $jumlahLainnya,
+                'warna' => $warna[5],
+            ];
+        }
+
+        $batas = 0.0;
+        $segmen = [];
+        foreach ($items as $indeks => &$item) {
+            $awal = $batas;
+            $batas = $indeks === count($items) - 1
+                ? 100
+                : min(100, $awal + ($total > 0 ? 100 * $item['jumlah'] / $total : 0));
+            $item['persentase'] = $total > 0 ? round(100 * $item['jumlah'] / $total, 1) : 0;
+            $segmen[] = $item['warna'] . ' ' . round($awal, 2) . '% ' . round($batas, 2) . '%';
+        }
+        unset($item);
+
+        return [
+            'items' => $items,
+            'total' => $total,
+            'gradient' => $segmen ? 'conic-gradient(' . implode(', ', $segmen) . ')' : 'conic-gradient(var(--app-border-soft) 0% 100%)',
+        ];
     }
 
     public function pengaturan()
