@@ -1,162 +1,129 @@
 @extends('admin.layouts.app')
 @section('page_title', 'Dashboard')
-
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h2 class="h4 fw-semibold mb-1">Ringkasan Dashboard</h2>
-            <p class="text-secondary mb-0">Pantau aktivitas toko Bunga Piknik hari ini.</p>
+            <p class="text-secondary mb-0">Aktivitas toko Bunga Piknik.</p>
         </div>
-        <button class="btn btn-primary"><i class="bi bi-download me-2"></i>Unduh Laporan</button>
+        <a href="{{ route('admin.laporan.index') }}" class="btn btn-primary"><i class="bi bi-bar-chart-line me-2"></i>Lihat
+            laporan</a>
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card admin-card h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-secondary">Total Produk</div>
-                        <div class="fs-3 fw-semibold">{{ $jumlahProduk }}</div><span class="small text-success"><i
-                                class="bi bi-arrow-up-short"></i> 8 bulan ini</span>
+        @foreach ([['Total Produk', $jumlahProduk, 'bi-box-seam'], ['Pelanggan', $jumlahPelanggan, 'bi-people'], ['Pesanan Menunggu', $pesananBaru, 'bi-receipt'], ['Pendapatan Terverifikasi', 'Rp ' . number_format($pendapatan, 0, ',', '.'), 'bi-wallet2']] as [$label, $nilai, $ikon])
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card admin-card h-100">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-secondary">{{ $label }}</div>
+                            <div class="fs-4 fw-semibold">{{ $nilai }}</div>
+                        </div>
+                        <div class="stat-icon bg-primary-subtle text-primary"><i class="bi {{ $ikon }}"></i></div>
                     </div>
-                    <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-box-seam"></i></div>
                 </div>
             </div>
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card admin-card h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-secondary">Pelanggan</div>
-                        <div class="fs-3 fw-semibold">{{ $jumlahPelanggan }}</div><span class="small text-success"><i
-                                class="bi bi-arrow-up-short"></i> 12% bulan ini</span>
-                    </div>
-                    <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-people"></i></div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card admin-card h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-secondary">Pesanan Baru</div>
-                        <div class="fs-3 fw-semibold">24</div><span class="small text-secondary">Perlu diproses</span>
-                    </div>
-                    <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-receipt"></i></div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card admin-card h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-secondary">Pendapatan</div>
-                        <div class="fs-4 fw-semibold">Rp 8,4 jt</div><span class="small text-success"><i
-                                class="bi bi-arrow-up-short"></i> 6% bulan ini</span>
-                    </div>
-                    <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-wallet2"></i></div>
-                </div>
-            </div>
-        </div>
+        @endforeach
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-12 col-xl-8">
-            <div class="card admin-card h-100">
-                <div class="card-header d-flex flex-wrap justify-content-between align-items-center py-3">
+        <div class="col-xl-8">
+            <section class="card admin-card h-100">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
                     <div>
-                        <h3 class="h6 fw-semibold mb-1">Ringkasan Penjualan</h3><span class="small text-secondary">Data
-                            penjualan dalam satu minggu</span>
-                    </div><select class="form-select form-select-sm w-auto">
-                        <option>Minggu ini</option>
-                        <option>Bulan ini</option>
-                    </select>
+                        <h3 class="h6 fw-semibold mb-1">Pendapatan terverifikasi</h3><span class="small text-secondary">7
+                            hari terakhir</span>
+                    </div><span class="small fw-semibold">Rp
+                        {{ number_format(collect($titikGrafik)->sum('jumlah'), 0, ',', '.') }}</span>
                 </div>
                 <div class="card-body">
-                    <div class="chart-placeholder" aria-label="Placeholder grafik penjualan"></div>
-                    <div class="d-flex justify-content-around text-secondary small mt-2">
-                        <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+                    @php($titikSvg = collect($titikGrafik)->map(fn($titik) => $titik['x'] . ',' . $titik['y'])->implode(' '))
+                    <div class="admin-chart">
+                        <svg class="admin-line-chart" viewBox="0 0 700 230" role="img"
+                            aria-labelledby="judulGrafik deskripsiGrafik" preserveAspectRatio="none">
+                            <title id="judulGrafik">Grafik garis pendapatan tujuh hari</title>
+                            <desc id="deskripsiGrafik">Pendapatan terverifikasi setiap hari selama tujuh hari terakhir.
+                            </desc>
+                            <defs>
+                                <linearGradient id="areaPendapatan" x1="0" x2="0" y1="0"
+                                    y2="1">
+                                    <stop offset="0%" stop-color="var(--app-primary)" stop-opacity="0.28"></stop>
+                                    <stop offset="100%" stop-color="var(--app-primary)" stop-opacity="0.01"></stop>
+                                </linearGradient>
+                            </defs>
+                            <g class="admin-chart-grid">
+                                @foreach ([38, 78, 118, 158, 198] as $posisiY)
+                                    <line x1="40" y1="{{ $posisiY }}" x2="660" y2="{{ $posisiY }}">
+                                    </line>
+                                @endforeach
+                            </g>
+                            <polygon class="admin-chart-area" points="{{ $titikSvg }} 660,198 40,198"></polygon>
+                            <polyline class="admin-chart-line" pathLength="1000" points="{{ $titikSvg }}"></polyline>
+                            @foreach ($titikGrafik as $titik)
+                                <circle class="admin-chart-point" cx="{{ $titik['x'] }}" cy="{{ $titik['y'] }}" r="4">
+                                    <title>{{ $titik['tanggal'] }}: Rp {{ number_format($titik['jumlah'], 0, ',', '.') }}
+                                    </title>
+                                </circle>
+                            @endforeach
+                        </svg>
+                        <div class="admin-chart-labels">
+                            @foreach ($titikGrafik as $titik)
+                                <span
+                                    title="{{ $titik['tanggal'] }}">{{ ['Mon' => 'Sen', 'Tue' => 'Sel', 'Wed' => 'Rab', 'Thu' => 'Kam', 'Fri' => 'Jum', 'Sat' => 'Sab', 'Sun' => 'Min'][$titik['hari']] ?? $titik['hari'] }}</span>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
-        <div class="col-12 col-xl-4">
-            <div class="card admin-card h-100">
-                <div class="card-header py-3">
-                    <h3 class="h6 fw-semibold mb-1">Produk Terlaris</h3><span class="small text-secondary">Bulan ini</span>
+        <div class="col-xl-4">
+            <section class="card admin-card h-100">
+                <div class="card-header py-3 fw-semibold">Produk terlaris</div>
+                <div class="list-group list-group-flush">
+                    @forelse ($produkTerlaris as $item)
+                        <div class="list-group-item d-flex justify-content-between">
+                            <span>{{ $item->nama_produk }}</span><span
+                            class="badge text-bg-primary">{{ $item->total_terjual }}</span></div>@empty<div
+                            class="p-3 text-secondary">Belum ada produk terjual.</div>
+                    @endforelse
                 </div>
-                <div class="card-body">
-                    <div class="d-flex align-items-center gap-3 mb-4">
-                        <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-flower2"></i></div>
-                        <div class="flex-grow-1">
-                            <div class="fw-semibold">Bouquet Rose Pink</div>
-                            <div class="small text-secondary">42 terjual</div>
-                        </div><span class="fw-semibold">32%</span>
-                    </div>
-                    <div class="progress mb-4" style="height: 7px">
-                        <div class="progress-bar" style="width: 75%"></div>
-                    </div>
-                    <div class="d-flex align-items-center gap-3 mb-4">
-                        <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-flower1"></i></div>
-                        <div class="flex-grow-1">
-                            <div class="fw-semibold">Sunflower Picnic</div>
-                            <div class="small text-secondary">28 terjual</div>
-                        </div><span class="fw-semibold">24%</span>
-                    </div>
-                    <div class="progress" style="height: 7px">
-                        <div class="progress-bar bg-warning" style="width: 55%"></div>
-                    </div>
-                </div>
-            </div>
+            </section>
         </div>
     </div>
 
-    <div class="card admin-card">
+    <section class="card admin-card">
         <div class="card-header d-flex justify-content-between align-items-center py-3">
-            <div>
-                <h3 class="h6 fw-semibold mb-1">Pesanan Terbaru</h3><span class="small text-secondary">Aktivitas transaksi
-                    terkini</span>
-            </div><a href="#" class="btn btn-sm btn-outline-primary">Lihat semua</a>
+            <div class="fw-semibold">Pesanan terbaru</div><a href="{{ route('admin.transaksi.index') }}"
+                class="btn btn-sm btn-outline-primary">Lihat semua</a>
         </div>
         <div class="table-responsive">
-            <table class="table mb-0">
+            <table class="table align-middle mb-0">
                 <thead>
                     <tr>
-                        <th class="ps-3">ID Pesanan</th>
+                        <th class="ps-3">Kode</th>
                         <th>Pelanggan</th>
                         <th>Tanggal</th>
                         <th>Total</th>
                         <th>Status</th>
-                        <th>Aksi</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td class="ps-3 fw-semibold">#BP-1024</td>
-                        <td>Nadia Putri</td>
-                        <td>22 Nov 2026</td>
-                        <td>Rp 450.000</td>
-                        <td><span class="badge text-bg-warning">Menunggu</span></td>
-                        <td><a href="#" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a></td>
-                    </tr>
-                    <tr>
-                        <td class="ps-3 fw-semibold">#BP-1023</td>
-                        <td>Rizky Amelia</td>
-                        <td>22 Nov 2026</td>
-                        <td>Rp 275.000</td>
-                        <td><span class="badge text-bg-success">Selesai</span></td>
-                        <td><a href="#" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a></td>
-                    </tr>
-                    <tr>
-                        <td class="ps-3 fw-semibold">#BP-1022</td>
-                        <td>Dewi Lestari</td>
-                        <td>21 Nov 2026</td>
-                        <td>Rp 620.000</td>
-                        <td><span class="badge text-bg-info">Diproses</span></td>
-                        <td><a href="#" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a></td>
-                    </tr>
+                    @forelse ($pesananTerbaru as $pesanan)
+                        <tr>
+                            <td class="ps-3 fw-semibold">{{ $pesanan->kode }}</td>
+                            <td>{{ $pesanan->pelanggan?->nama ?? '-' }}</td>
+                            <td>{{ $pesanan->created_at->format('d M Y') }}</td>
+                            <td>Rp {{ number_format($pesanan->total, 0, ',', '.') }}</td>
+                            <td>{{ ucwords(str_replace('_', ' ', $pesanan->status)) }}</td>
+                            <td><a href="{{ route('admin.transaksi.show', $pesanan->id) }}"
+                                    class="btn btn-sm btn-outline-primary" aria-label="Lihat pesanan">Detail</a></td>
+                    </tr>@empty<tr>
+                            <td colspan="6" class="text-center text-secondary py-4">Belum ada pesanan.</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
 @endsection

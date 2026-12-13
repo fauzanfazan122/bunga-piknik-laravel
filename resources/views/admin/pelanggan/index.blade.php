@@ -66,11 +66,6 @@
             </table>
         </div>
 
-        <div class="p-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
-            <span class="text-secondary small">
-                Menampilkan {{ $pelanggan->firstItem() ?? 0 }}–{{ $pelanggan->lastItem() ?? 0 }} dari {{ $pelanggan->total() }} pelanggan
-            </span>
-            {{ $pelanggan->links('pagination::bootstrap-5') }}
-        </div>
+        @include('admin.partials.pagination', ['items' => $pelanggan, 'label' => 'pelanggan'])
     </div>
 @endsection

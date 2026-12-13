@@ -1,106 +1,98 @@
 <?php
 
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\ProdukController;
-use App\Http\Controllers\AuthController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
-
+use App\Http\Controllers\AsistenAiController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KeranjangController;
+use App\Http\Controllers\PesananController;
+use App\Http\Controllers\ProdukController;
+use App\Http\Controllers\ProfilController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
-Route::get('/', [HomeController::class, "index"]);
+// katalog produk
+Route::get('produk', [ProdukController::class, 'index'])->name('produk');
+Route::get('produk/{id}', [ProdukController::class, 'show'])->name('produk.show');
 
-// produk
-Route::get('produk', [ProdukController::class, "index"])->name('produk');
-
-// riwayat
-Route::get('riwayat', function () {
-   return view('riwayat', [
-      'title' => 'Riwayat'
-   ]);
-})->name("riwayat");
-
-// tentang
+// halaman informasi
 Route::get('tentang', function () {
-   return view('tentang', [
-      'title' => 'Tentang'
-   ]);
-})->name("tentang");
+    return view('user.tentang', ['title' => 'Tentang Kami']);
+})->name('tentang');
 
-// kontak
 Route::get('kontak', function () {
-   return view('kontak', [
-      'title' => 'Kontak'
-   ]);
-})->name("kontak");
+    return view('user.kontak', ['title' => 'Bantuan']);
+})->name('kontak');
 
 // autentikasi pengunjung
 Route::middleware('guest-only')->group(function () {
-   // login
-   Route::get('login', [AuthController::class, "login"])->name("login");
-
-   // proses login
-   Route::post('proses-login', [AuthController::class, "prosesLogin"])->name("proses.login");
-
-   // register
-   Route::get('register', [AuthController::class, "register"])->name("register");
-
-   // proses register
-   Route::post('proses-register', [AuthController::class, "prosesRegister"])->name("proses.register");
+    Route::get('login', [AuthController::class, 'login'])->name('login');
+    Route::post('proses-login', [AuthController::class, 'prosesLogin'])->name('proses.login');
+    Route::get('register', [AuthController::class, 'register'])->name('register');
+    Route::post('proses-register', [AuthController::class, 'prosesRegister'])->name('proses.register');
 });
 
-// admin
-Route::get('admin', [AdminController::class, "index"])->name("admin")->middleware('admin');
+// fitur pelanggan
+Route::middleware('pelanggan')->group(function () {
+    Route::get('keranjang', [KeranjangController::class, 'index'])->name('keranjang.index');
+    Route::post('keranjang/tambah/{id}', [KeranjangController::class, 'tambah'])->name('keranjang.tambah');
+    Route::patch('keranjang/{id}', [KeranjangController::class, 'perbarui'])->name('keranjang.update');
+    Route::delete('keranjang/{id}', [KeranjangController::class, 'hapus'])->name('keranjang.hapus');
+    Route::delete('keranjang', [KeranjangController::class, 'kosongkan'])->name('keranjang.kosongkan');
+    Route::get('checkout', [KeranjangController::class, 'checkout'])->name('keranjang.checkout');
+    Route::post('pesanan', [PesananController::class, 'buat'])->name('pesanan.buat');
+    Route::get('riwayat', [PesananController::class, 'index'])->name('riwayat');
+    Route::delete('pesanan/{id}', [PesananController::class, 'hapusRiwayat'])->name('pesanan.hapus');
+    Route::get('pesanan/{id}', [PesananController::class, 'show'])->name('pesanan.show');
+    Route::post('pesanan/{id}/batal', [PesananController::class, 'batal'])->name('pesanan.batal');
+    Route::post('pesanan/{id}/setujui-ongkir', [PesananController::class, 'setujuiOngkir'])->name('pesanan.setujui-ongkir');
+    Route::post('pesanan/{id}/bukti', [PesananController::class, 'kirimBukti'])->name('pesanan.kirim-bukti');
+    Route::get('pesanan/{id}/bukti', [PesananController::class, 'unduhBukti'])->name('pesanan.unduh-bukti');
+    Route::get('profil', [ProfilController::class, 'edit'])->name('profil.edit');
+    Route::put('profil', [ProfilController::class, 'update'])->name('profil.update');
+    Route::get('tanya-ai', [AsistenAiController::class, 'pelanggan'])->name('ai.index');
+    Route::post('tanya-ai/chat', [AsistenAiController::class, 'chat'])->middleware('throttle:10,1')->name('ai.chat');
+    Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+});
 
+// fitur admin
+Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'index'])->name('dashboard');
+    Route::get('produk', [AdminController::class, 'produk'])->name('produk.index');
+    Route::get('produk/create', [AdminController::class, 'createProduk'])->name('produk.create');
+    Route::post('produk', [AdminController::class, 'storeProduk'])->name('produk.store');
+    Route::get('produk/{id}/edit', [AdminController::class, 'editProduk'])->name('produk.edit');
+    Route::get('produk/{id}', [AdminController::class, 'showProduk'])->name('produk.show');
+    Route::post('produk/{id}', [AdminController::class, 'updateProduk'])->name('produk.update');
+    Route::delete('produk/{id}', [AdminController::class, 'destroyProduk'])->name('produk.destroy');
+    Route::post('kategori', [AdminController::class, 'storeKategori'])->name('kategori.store');
 
-// admin produk
-Route::get('admin/produk', [AdminController::class, "produk"])->name("admin.produk.index")->middleware('admin');
+    Route::get('tanya-ai', [AsistenAiController::class, 'admin'])->name('ai.index');
+    Route::post('tanya-ai/chat', [AsistenAiController::class, 'chat'])->middleware('throttle:10,1')->name('ai.chat');
+    Route::redirect('stok', '/admin/tanya-ai')->name('stok.index');
 
-// admin produk create
-Route::get('admin/produk/create', [AdminController::class, "createProduk"])->name("admin.produk.create")->middleware('admin');
+    Route::get('transaksi', [AdminController::class, 'transaksi'])->name('transaksi.index');
+    Route::get('transaksi/{id}/bukti', [AdminController::class, 'lihatBuktiPembayaran'])->name('transaksi.bukti');
+    Route::get('transaksi/{id}/ktp', [AdminController::class, 'lihatKtp'])->name('transaksi.ktp');
+    Route::get('transaksi/{id}', [AdminController::class, 'showTransaksi'])->name('transaksi.show');
+    Route::patch('transaksi/{id}', [AdminController::class, 'updateTransaksi'])->name('transaksi.update');
+    Route::patch('transaksi/{id}/ongkir', [AdminController::class, 'updateOngkir'])->name('transaksi.ongkir');
 
-// admin produk store
-Route::post('admin/produk', [AdminController::class, "storeProduk"])->name("admin.produk.store")->middleware('admin');
+    Route::get('pelanggan', [AdminController::class, 'pelanggan'])->name('pelanggan.index');
+    Route::get('pelanggan/{id}', [AdminController::class, 'showPelanggan'])->name('pelanggan.show');
 
-// admin kategori
-Route::post('admin/kategori', [AdminController::class, "storeKategori"])->name("admin.kategori.store")->middleware('admin');
+    Route::get('laporan', [AdminController::class, 'laporan'])->name('laporan.index');
+    Route::get('laporan/cetak', [AdminController::class, 'cetakLaporan'])->name('laporan.cetak');
+    Route::get('laporan/ekspor', [AdminController::class, 'cetakLaporan'])->name('laporan.ekspor');
+    Route::get('pengaturan', [AdminController::class, 'pengaturan'])->name('pengaturan.index');
+    Route::put('pengaturan', [AdminController::class, 'updatePengaturan'])->name('pengaturan.update');
+    Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+});
 
-// admin detail produk
-Route::get('admin/produk/{id}', [AdminController::class, "showProduk"])->name('admin.produk.show')->middleware('admin');
-
-// admin edit produk
-Route::get('admin/produk/edit/{id}', [AdminController::class, "editProduk"])->name('admin.produk.edit')->middleware('admin');
-
-// admin update produk
-Route::post('admin/produk/update/{id}', [AdminController::class, "updateProduk"])->name('admin.produk.update')->middleware('admin');
-
-// admin hapus produk
-Route::delete('admin/produk/{id}', [AdminController::class, "destroyProduk"])->name('admin.produk.destroy')->middleware('admin');
-
-
-// admin stok
-Route::get('admin/stok', [AdminController::class, "stok"])->name("admin.stok.index")->middleware('admin');
-
-// admin transaksi
-Route::get('admin/transaksi', [AdminController::class, "transaksi"])->name("admin.transaksi.index")->middleware('admin');
-
-// admin pelanggan
-Route::get('admin/pelanggan', [AdminController::class, "pelanggan"])->name("admin.pelanggan.index")->middleware('admin');
-
-// admin pelanggan
-Route::get('admin/pelanggan/{id}', [AdminController::class, "showPelanggan"])->name("admin.pelanggan.show")->middleware('admin');
-
-
-// admin laporan
-Route::get('admin/laporan', [AdminController::class, "laporan"])->name("admin.laporan.index")->middleware('admin');
-
-// pengaturan
-Route::get('admin/pengaturan', [AdminController::class, "pengaturan"])->name("admin.pengaturan.index")->middleware('admin');
-
-// logout
-Route::get('admin/logout', [AuthController::class, "logout"])->name("admin.logout")->middleware('admin');
-
-
-// tes
-Route::get('logout', [AuthController::class, "logout"])->name("logout")->middleware('auth');
+// route sementara untuk pengecekan lokal
+Route::get('tes', function (Request $request) {
+    $pesan = $request->all();
+    return 'produk yang di cari adalah : ' . ($pesan['nama'] ?? '');
+});

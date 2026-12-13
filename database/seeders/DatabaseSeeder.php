@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call(KategoriSeeder::class);
+        $this->call(ProdukSeeder::class);
 
         // panggil admin seeder jika belum ada
         if (!User::where('username', 'adminbunga')->exists()) {

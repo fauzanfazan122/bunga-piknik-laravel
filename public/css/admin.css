@@ -57,6 +57,59 @@
     border-bottom: 1px solid var(--app-border-soft);
 }
 
+.admin-notification-badge {
+    position: absolute;
+    top: -0.35rem;
+    right: -0.4rem;
+    min-width: 1.15rem;
+    padding: 0.12rem 0.28rem;
+    border: 2px solid var(--app-surface);
+    border-radius: 999px;
+    background: var(--app-danger);
+    color: var(--app-white);
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+}
+
+.admin-notification-menu {
+    width: min(23rem, calc(100vw - 2rem));
+    max-height: min(70vh, 30rem);
+    overflow-y: auto;
+    padding: 0;
+    border: 1px solid var(--app-border-soft);
+    border-radius: 0.85rem;
+    box-shadow: 0 0.75rem 2rem rgba(var(--app-shadow-rgb), 0.14);
+}
+
+.admin-notification-item {
+    white-space: normal;
+}
+
+.admin-notification-item > span:last-child {
+    min-width: 0;
+}
+
+.admin-notification-item + .admin-notification-item {
+    border-top: 1px solid var(--app-border-soft);
+}
+
+.admin-notification-item:hover {
+    background: var(--app-primary-soft);
+}
+
+.admin-notification-icon {
+    display: grid;
+    width: 2.4rem;
+    height: 2.4rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--app-primary-soft);
+    color: var(--app-primary);
+}
+
 .admin-content {
     min-width: 0;
 }
@@ -111,32 +164,68 @@
     font-weight: 600;
 }
 
-.chart-placeholder {
-    position: relative;
-    height: 230px;
-    overflow: hidden;
-    border-radius: 10px;
-    background: repeating-linear-gradient(
-        to bottom,
-        var(--app-surface) 0,
-        var(--app-surface) 45px,
-        var(--app-border-soft) 46px,
-        var(--app-surface) 47px
-    );
+.admin-chart {
+    width: 100%;
 }
 
-.chart-placeholder::after {
-    position: absolute;
-    inset: 35% 0 0;
-    background: linear-gradient(
-        165deg,
-        transparent 0 27%,
-        var(--app-primary) 27.5% 28.3%,
-        transparent 28.8% 43%,
-        var(--app-chart-accent) 43.5% 44.3%,
-        transparent 44.8%
-    );
-    content: "";
+.admin-line-chart {
+    display: block;
+    width: 100%;
+    height: clamp(190px, 28vw, 250px);
+    overflow: visible;
+}
+
+.admin-chart-grid line {
+    stroke: var(--app-border-soft);
+    stroke-dasharray: 4 6;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+.admin-chart-area {
+    fill: url(#areaPendapatan);
+}
+
+.admin-chart-line {
+    fill: none;
+    stroke: var(--app-primary);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 3;
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    vector-effect: non-scaling-stroke;
+    animation: admin-chart-draw 1.1s ease-out forwards;
+}
+
+.admin-chart-point {
+    fill: var(--app-surface);
+    stroke: var(--app-primary);
+    stroke-width: 3;
+    vector-effect: non-scaling-stroke;
+}
+
+.admin-chart-labels {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.25rem;
+    margin: 0.4rem 1rem 0;
+    color: var(--app-admin-muted);
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+@keyframes admin-chart-draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-chart-line {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
 }
 
 @media (max-width: 991.98px) {

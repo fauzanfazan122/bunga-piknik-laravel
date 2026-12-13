@@ -1,4 +1,4 @@
-@extends('layout.app')
+@extends('user.layouts.app')
 
 @section('css')
     <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
@@ -27,6 +27,9 @@
                         <div class="alert alert-success" role="alert">
                             {{ session('success') }}
                         </div>
+                    @endif
+                    @if (session('error'))
+                        <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
                     @endif
 
                     <h2 class="text-center fs-5 fw-bold mb-4">

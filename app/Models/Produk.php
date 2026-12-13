@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use League\CommonMark\Extension\Table\TableExtension;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Produk extends Model
 {
@@ -20,5 +20,10 @@ class Produk extends Model
         'stock',
         'gambar'
     ]; 
+
+    public function detailPesanan(): HasMany
+    {
+        return $this->hasMany(DetailPesanan::class, 'produk_id');
+    }
     
 }

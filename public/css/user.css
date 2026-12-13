@@ -1,0 +1,351 @@
+/* Style khusus halaman pelanggan */
+
+:root {
+    --app-home-wash: color-mix(in srgb, var(--app-primary) 6%, var(--app-white));
+    --app-footer-start: var(--app-dark);
+    --app-footer-end: color-mix(in srgb, var(--app-primary-hover) 35%, var(--app-dark));
+    --app-footer-text: color-mix(in srgb, var(--app-white) 82%, var(--app-primary-soft));
+}
+
+.user-avatar {
+    display: inline-grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 50%;
+    background-color: var(--app-primary-soft);
+    color: var(--app-primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.home-hero-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 540px;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--app-primary-soft);
+}
+
+.product-card-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--app-surface);
+}
+
+.product-card-image-link {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--app-surface);
+    line-height: 0;
+}
+
+.product-detail-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.product-detail-image-wrap {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--app-surface);
+}
+
+.catalog-filters {
+    top: 96px;
+}
+
+.cart-product-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--app-surface);
+}
+
+.order-product-image {
+    display: block;
+    width: 96px;
+    height: 96px;
+    flex: 0 0 96px;
+    object-fit: cover;
+    background: var(--app-surface);
+}
+
+.quantity-input {
+    width: 76px;
+}
+
+.cart-summary {
+    top: 96px;
+}
+
+.checkout-total-value {
+    max-width: 62%;
+    overflow-wrap: anywhere;
+}
+
+.profile-initial {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    place-items: center;
+    border-radius: 50%;
+    background-color: var(--app-primary-soft);
+    color: var(--app-primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.home-hero {
+    background: linear-gradient(120deg, var(--app-surface) 0%, var(--app-home-wash) 100%);
+    box-shadow: 0 1rem 3rem rgba(var(--app-shadow-rgb), 0.08);
+}
+
+.home-hero-copy {
+    min-height: 420px;
+}
+
+.home-eyebrow,
+.home-section-kicker {
+    color: var(--app-primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.home-hero-copy h1 {
+    max-width: 12ch;
+    line-height: 1.12;
+}
+
+.home-trust-row {
+    color: var(--app-muted);
+    font-size: 0.88rem;
+}
+
+.home-hero-visual {
+    min-height: 420px;
+    overflow: hidden;
+    background: var(--app-primary-soft);
+}
+
+.home-hero-visual .home-hero-image {
+   
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: cover;
+}
+
+.home-rental-visual {
+    position: relative;
+    min-height: 420px;
+    overflow: hidden;
+    background: var(--app-primary-soft);
+}
+
+.home-rental-image {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.home-hero-note {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--app-border-soft);
+    border-radius: 1rem;
+    background: var(--app-surface);
+    box-shadow: 0 0.75rem 2rem rgba(var(--app-shadow-rgb), 0.14);
+}
+
+.home-benefit-card {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1.25rem;
+    border: 1px solid var(--app-border-soft);
+    border-radius: 1rem;
+    background: var(--app-surface);
+}
+
+.home-benefit-icon {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    flex: 0 0 3rem;
+    place-items: center;
+    border-radius: 1rem;
+    background: var(--app-primary-soft);
+    color: var(--app-primary);
+    font-size: 1.35rem;
+}
+
+.home-rental-cta {
+    background: linear-gradient(120deg, var(--app-primary-soft), var(--app-surface));
+}
+
+.site-footer {
+    color: var(--app-footer-text);
+    background: linear-gradient(125deg, var(--app-footer-start), var(--app-footer-end));
+}
+
+.site-footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--app-white);
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.site-footer-mark {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border-radius: 0.8rem;
+}
+
+.site-footer-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: inherit;
+}
+
+.site-footer-description {
+    max-width: 28rem;
+    color: var(--app-footer-text);
+    line-height: 1.8;
+}
+
+.site-footer-heading {
+    margin-bottom: 1rem;
+    color: var(--app-white);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.site-footer-links {
+    display: grid;
+    gap: 0.7rem;
+    color: var(--app-footer-text);
+}
+
+.site-footer-links a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 150ms ease;
+}
+
+.site-footer-links a:hover {
+    color: var(--app-white);
+}
+
+.site-footer-bottom {
+    border-top: 1px solid color-mix(in srgb, var(--app-white) 22%, transparent);
+    color: var(--app-footer-text);
+    font-size: 0.82rem;
+}
+
+.about-hero,
+.help-hero {
+    background: linear-gradient(120deg, var(--app-surface), var(--app-home-wash));
+}
+
+.about-brand-logo {
+    width: clamp(120px, 18vw, 190px);
+    height: auto;
+    object-fit: contain;
+}
+
+.about-icon {
+    display: inline-grid;
+    width: 3rem;
+    height: 3rem;
+    place-items: center;
+    border-radius: 1rem;
+    color: var(--app-primary);
+    background: var(--app-primary-soft);
+    font-size: 1.4rem;
+}
+
+.about-map-wrap {
+    background: var(--app-primary-soft);
+}
+
+.about-map-wrap iframe {
+    display: block;
+    width: 100%;
+    min-height: 300px;
+    height: clamp(300px, 50vw, 480px);
+}
+
+.about-contact-banner {
+    background: var(--app-surface);
+    border: 1px solid var(--app-border-soft);
+}
+
+.accordion {
+    --bs-accordion-bg: var(--app-surface);
+    --bs-accordion-btn-focus-box-shadow: 0 0 0 0.2rem rgba(var(--app-primary-rgb), 0.15);
+    --bs-accordion-active-bg: var(--app-primary-soft);
+    --bs-accordion-active-color: var(--app-primary);
+}
+
+@media (max-width: 767.98px) {
+    .home-hero-copy {
+        min-height: auto;
+    }
+
+    .home-hero-copy h1 {
+        font-size: clamp(2.3rem, 10vw, 3.25rem);
+    }
+
+    .home-hero-visual {
+        min-height: 0;
+        aspect-ratio: 4 / 3;
+    }
+
+    .home-hero-visual .home-hero-image {
+        max-height: none;
+    }
+
+    .home-rental-visual {
+        min-height: 0;
+        aspect-ratio: 4 / 3;
+    }
+
+    .product-detail-image {
+        max-height: min(60vh, 420px);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .checkout-total-value {
+        max-width: 100%;
+        text-align: left;
+    }
+}

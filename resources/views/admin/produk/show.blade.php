@@ -34,7 +34,7 @@
         <div class="card-body p-4">
             <div class="row g-4">
                 <div class="col-md-4">
-                    <div class="rounded-3 bg-danger-subtle d-grid place-items-center text-danger" style="height: 260px">
+                    <div class="rounded-3 bg-danger-subtle d-grid  text-danger">
                         <img class="img-fluid h-100 object-fit-cover" src="{{ asset('storage/' . $produk->gambar) }}"
                             alt="{{ $produk->nama }}">
                     </div>

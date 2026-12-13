@@ -35,7 +35,6 @@
     --app-danger-strong: color-mix(in srgb, var(--app-danger) 75%, var(--app-black));
     --app-chart-accent: #77c8ac;
     --app-shadow-rgb: 36, 44, 85;
-
     --bs-primary: var(--app-primary);
     --bs-primary-rgb: var(--app-primary-rgb);
     --bs-secondary: var(--app-secondary);
