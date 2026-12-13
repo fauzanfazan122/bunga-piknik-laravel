@@ -406,20 +406,32 @@ class PesananController extends Controller
         return back()->with('success', 'Bukti pembayaran berhasil dikirim dan menunggu verifikasi admin.');
     }
 
-    public function unduhBukti(Request $request, $id)
+    public function lihatBukti(Request $request, $id)
     {
         $pesanan = Pesanan::where('user_id', $request->user()->id)->findOrFail($id);
         abort_unless($pesanan->bukti_pembayaran_path, 404);
 
+        return $this->tampilkanFilePrivat($pesanan->bukti_pembayaran_path, 'bukti-pembayaran');
+    }
+
+    public function lihatKtp(Request $request, $id)
+    {
+        $pesanan = Pesanan::where('user_id', $request->user()->id)->findOrFail($id);
+        abort_unless($pesanan->ktp_path, 404);
+
+        return $this->tampilkanFilePrivat($pesanan->ktp_path, 'dokumen-ktp');
+    }
+
+    private function tampilkanFilePrivat(string $path, string $folder)
+    {
         $disk = Storage::disk('local');
-        $path = $pesanan->bukti_pembayaran_path;
+        abort_unless($path === $folder . '/' . basename($path), 404);
         abort_unless($disk->exists($path), 404);
 
-        $mimeType = $disk->mimeType($path) ?: 'application/octet-stream';
-
         return response()->file($disk->path($path), [
-            'Content-Type' => $mimeType,
+            'Content-Type' => $disk->mimeType($path) ?: 'application/octet-stream',
             'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 }

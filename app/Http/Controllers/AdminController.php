@@ -463,7 +463,7 @@ class AdminController extends Controller
         $pesanan = Pesanan::findOrFail($id);
         abort_unless($pesanan->bukti_pembayaran_path, 404);
 
-        return $this->unduhFileLokal($pesanan->bukti_pembayaran_path);
+        return $this->tampilkanFileLokal($pesanan->bukti_pembayaran_path, 'bukti-pembayaran');
     }
 
     public function lihatKtp($id)
@@ -471,19 +471,19 @@ class AdminController extends Controller
         $pesanan = Pesanan::findOrFail($id);
         abort_unless($pesanan->ktp_path, 404);
 
-        return $this->unduhFileLokal($pesanan->ktp_path);
+        return $this->tampilkanFileLokal($pesanan->ktp_path, 'dokumen-ktp');
     }
 
-    private function unduhFileLokal(string $path)
+    private function tampilkanFileLokal(string $path, string $folder)
     {
         $disk = Storage::disk('local');
+        abort_unless($path === $folder . '/' . basename($path), 404);
         abort_unless($disk->exists($path), 404);
 
-        $mimeType = $disk->mimeType($path) ?: 'application/octet-stream';
-
         return response()->file($disk->path($path), [
-            'Content-Type' => $mimeType,
+            'Content-Type' => $disk->mimeType($path) ?: 'application/octet-stream',
             'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
         ]);
     }
     public function pelanggan(Request $request)

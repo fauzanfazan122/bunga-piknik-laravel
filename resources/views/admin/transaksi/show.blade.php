@@ -21,7 +21,34 @@
                 @else<div class="text-secondary">Pesanan ini tidak memerlukan pengantaran.</div>@endif
             </div></section>
         @endif
-        <section class="card admin-card"><div class="card-header fw-semibold py-3">Bukti dan dokumen</div><div class="card-body d-flex flex-wrap gap-2">@if ($pesanan->bukti_pembayaran_path)<a class="btn btn-outline-primary" target="_blank" rel="noopener" href="{{ route('admin.transaksi.bukti', $pesanan->id) }}"><i class="bi bi-eye me-2"></i>Lihat bukti pembayaran</a>@else<span class="text-secondary">Belum ada bukti pembayaran.</span>@endif @if ($pesanan->ktp_path)<a class="btn btn-outline-secondary" target="_blank" rel="noopener" href="{{ route('admin.transaksi.ktp', $pesanan->id) }}"><i class="bi bi-person-vcard me-2"></i>Lihat KTP</a>@endif</div></section>
+        <section class="card admin-card">
+            <div class="card-header fw-semibold py-3">Bukti dan dokumen</div>
+            <div class="card-body d-flex flex-wrap gap-3">
+                @if ($pesanan->bukti_pembayaran_path)
+                    @php($ekstensiBukti = strtolower(pathinfo($pesanan->bukti_pembayaran_path, PATHINFO_EXTENSION)))
+                    @if (in_array($ekstensiBukti, ['jpg', 'jpeg', 'png'], true))
+                        <div class="transaksi-dokumen-preview">
+                            <div class="small text-secondary mb-2">Bukti pembayaran</div>
+                            <a href="{{ route('admin.transaksi.bukti', $pesanan->id, false) }}" target="_blank" rel="noopener">
+                                <img src="{{ route('admin.transaksi.bukti', $pesanan->id, false) }}" alt="Bukti pembayaran {{ $pesanan->kode }}" class="transaksi-dokumen-gambar">
+                            </a>
+                        </div>
+                    @else
+                        <a class="btn btn-outline-primary align-self-start" href="{{ route('admin.transaksi.bukti', $pesanan->id, false) }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-2"></i>Lihat bukti pembayaran</a>
+                    @endif
+                @else
+                    <span class="text-secondary">Belum ada bukti pembayaran.</span>
+                @endif
+                @if ($pesanan->ktp_path)
+                    <div class="transaksi-dokumen-preview">
+                        <div class="small text-secondary mb-2">KTP pelanggan</div>
+                        <a href="{{ route('admin.transaksi.ktp', $pesanan->id, false) }}" target="_blank" rel="noopener">
+                            <img src="{{ route('admin.transaksi.ktp', $pesanan->id, false) }}" alt="KTP pelanggan {{ $pesanan->pelanggan?->nama ?? '' }}" class="transaksi-dokumen-gambar">
+                        </a>
+                    </div>
+                @endif
+            </div>
+        </section>
     </div><aside class="col-xl-4">
         <section class="card admin-card mb-3"><div class="card-header fw-semibold py-3">Pelanggan dan pengiriman</div><div class="card-body"><div class="fw-semibold">{{ $pesanan->pelanggan?->nama ?? '-' }}</div><div class="text-secondary">{{ $pesanan->pelanggan?->email ?? '-' }}</div><hr><div class="small text-secondary">Penerima</div><div>{{ $pesanan->nama_penerima }} · {{ $pesanan->no_hp }}</div><div class="small text-secondary mt-2">Alamat</div><div>{{ $pesanan->alamat }}</div><div class="small text-secondary mt-2">Metode</div><div>{{ $pesanan->metode_pengiriman === 'diantar' ? 'Diantar' : 'Ambil sendiri' }}</div>@if ($pesanan->jenis === 'penyewaan')<div class="small text-secondary mt-2">Masa sewa</div><div>{{ $pesanan->tanggal_sewa?->format('d M Y') }} – {{ $pesanan->tanggal_pengembalian?->format('d M Y') }} ({{ $pesanan->lama_sewa }} hari)</div><div class="small text-secondary mt-2">Status pesanan</div><div class="fw-semibold">{{ $pesanan->status_penyewaan_label }}</div><div class="small text-secondary mt-2">Hari terlambat / denda</div><div>{{ $pesanan->jumlah_hari_terlambat }} hari · Rp {{ number_format($pesanan->denda_keterlambatan, 0, ',', '.') }}</div>@endif @if ($pesanan->catatan)<div class="small text-secondary mt-2">Catatan</div><div>{{ $pesanan->catatan }}</div>@endif</div></section>
         @php($opsiStatus = $pesanan->jenis === 'penyewaan' ? ['menunggu_pembayaran' => 'Menunggu pembayaran', 'belum_dimulai' => 'Belum dimulai', 'sedang_disewa' => 'Sedang disewa', 'belum_dikembalikan' => 'Belum dikembalikan', 'sudah_dikembalikan' => 'Sudah dikembalikan', 'dibatalkan' => 'Dibatalkan'] : ['menunggu_pembayaran' => 'Menunggu pembayaran', 'diproses' => 'Diproses', 'dikirim' => 'Dikirim', 'selesai' => 'Selesai', 'dibatalkan' => 'Dibatalkan'])

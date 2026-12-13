@@ -101,6 +101,14 @@
                             <strong class="{{ $pesanan->denda_keterlambatan > 0 ? 'text-danger' : '' }}">Rp {{ number_format($pesanan->denda_keterlambatan, 0, ',', '.') }}</strong>
                         </div>
                         <p class="small text-secondary mb-0">Pelanggan bertanggung jawab mengembalikan barang ke toko setelah masa sewa berakhir dengan cara yang dipilih sendiri. Status pengembalian akan diperbarui oleh admin. Denda keterlambatan sebesar 110% tarif sewa per hari mulai dihitung setelah batas pengembalian. Barang rusak atau hilang wajib diganti sebesar 100% harga barang.</p>
+                        @if ($pesanan->ktp_path)
+                            <div class="mt-4">
+                                <div class="small text-secondary mb-2">Foto KTP yang diunggah</div>
+                                <div class="pesanan-bukti-preview">
+                                    <img src="{{ route('pesanan.ktp', $pesanan->id, false) }}" alt="Foto KTP pesanan {{ $pesanan->kode }}" class="pesanan-bukti-gambar">
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 </section>
             @endif
@@ -180,9 +188,15 @@
                         @endif
                         @if ($pesanan->bukti_pembayaran_path)
                             <div class="alert alert-info small">Bukti transfer sudah dikirim dan sedang menunggu verifikasi.
-                            </div><a href="{{ route('pesanan.unduh-bukti', $pesanan->id) }}" target="_blank" rel="noopener"
-                                class="btn btn-outline-primary w-100 mb-3"><i class="bi bi-eye me-2"></i>Lihat Bukti
-                                yang Dikirim</a>
+                            </div>
+                            @php($ekstensiBukti = strtolower(pathinfo($pesanan->bukti_pembayaran_path, PATHINFO_EXTENSION)))
+                            @if (in_array($ekstensiBukti, ['jpg', 'jpeg', 'png'], true))
+                                <div class="pesanan-bukti-preview mb-3">
+                                    <img src="{{ route('pesanan.unduh-bukti', $pesanan->id, false) }}" alt="Bukti transfer pesanan {{ $pesanan->kode }}" class="pesanan-bukti-gambar">
+                                </div>
+                            @else
+                                <a href="{{ route('pesanan.unduh-bukti', $pesanan->id, false) }}" target="_blank" rel="noopener" class="btn btn-outline-primary w-100 mb-3"><i class="bi bi-file-earmark-pdf me-2"></i>Lihat bukti transfer</a>
+                            @endif
                         @endif
                         <form action="{{ route('pesanan.kirim-bukti', $pesanan->id) }}" method="POST"
                             enctype="multipart/form-data">@csrf<label for="bukti_pembayaran"
