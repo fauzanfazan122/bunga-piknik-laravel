@@ -420,6 +420,44 @@ class AdminController extends Controller
         return back()->with('success', 'Status transaksi berhasil diperbarui.');
     }
 
+    public function hapusTransaksi($id)
+    {
+        $berkasPesanan = DB::transaction(function () use ($id) {
+            $pesanan = Pesanan::with('detail')->whereKey($id)->lockForUpdate()->firstOrFail();
+
+            // Stok penjualan hanya dikembalikan bila belum dibayar dan belum pernah dibatalkan.
+            if ($pesanan->jenis === 'penjualan'
+                && $pesanan->status !== 'dibatalkan'
+                && $pesanan->status_pembayaran !== 'terverifikasi') {
+                foreach ($pesanan->detail as $item) {
+                    if ($item->produk_id) {
+                        $produk = Produk::whereKey($item->produk_id)->lockForUpdate()->first();
+
+                        if ($produk) {
+                            $produk->stock += $item->jumlah;
+                            $produk->save();
+                        }
+                    }
+                }
+            }
+
+            $berkas = array_filter([
+                $pesanan->bukti_pembayaran_path,
+                $pesanan->ktp_path,
+            ]);
+
+            $pesanan->delete();
+
+            return $berkas;
+        });
+
+        foreach ($berkasPesanan as $berkas) {
+            Storage::disk('local')->delete($berkas);
+        }
+
+        return redirect()->route('admin.transaksi.index')->with('success', 'Transaksi berhasil dihapus.');
+    }
+
     public function lihatBuktiPembayaran($id)
     {
         $pesanan = Pesanan::findOrFail($id);

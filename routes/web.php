@@ -76,6 +76,7 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     Route::get('transaksi', [AdminController::class, 'transaksi'])->name('transaksi.index');
     Route::get('transaksi/{id}/bukti', [AdminController::class, 'lihatBuktiPembayaran'])->name('transaksi.bukti');
     Route::get('transaksi/{id}/ktp', [AdminController::class, 'lihatKtp'])->name('transaksi.ktp');
+    Route::delete('transaksi/{id}', [AdminController::class, 'hapusTransaksi'])->name('transaksi.hapus');
     Route::get('transaksi/{id}', [AdminController::class, 'showTransaksi'])->name('transaksi.show');
     Route::patch('transaksi/{id}', [AdminController::class, 'updateTransaksi'])->name('transaksi.update');
     Route::patch('transaksi/{id}/ongkir', [AdminController::class, 'updateOngkir'])->name('transaksi.ongkir');
