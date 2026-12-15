@@ -10,6 +10,7 @@ use App\Models\DetailPesanan;
 use App\Models\Pengaturan;
 use App\Models\Pesanan;
 use App\Models\User;
+use App\Models\Ulasan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -39,6 +40,7 @@ class AdminController extends Controller
             'produkGrafik' => $dataPie['items'],
             'pieGradient' => $dataPie['gradient'],
             'totalProdukGrafik' => $dataPie['total'],
+            'ulasanTerbaru' => Ulasan::with('pesanan.pelanggan')->latest()->take(10)->get(),
         ]);
     }
     public function produk(Request $request)
@@ -314,7 +316,7 @@ class AdminController extends Controller
     public function showTransaksi($id)
     {
         return view('admin.transaksi.show', [
-            'pesanan' => Pesanan::with(['pelanggan', 'detail'])->findOrFail($id),
+            'pesanan' => Pesanan::with(['pelanggan', 'detail', 'ulasan'])->findOrFail($id),
             'title' => 'Detail Transaksi'
         ]);
     }

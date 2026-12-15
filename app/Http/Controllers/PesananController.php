@@ -101,7 +101,7 @@ class PesananController extends Controller
     public function show(Request $request, $id)
     {
         $pesanan = Pesanan::where('user_id', $request->user()->id)
-            ->with('detail.produk')
+            ->with(['detail.produk', 'ulasan'])
             ->findOrFail($id);
 
         return view('user.pesanan.show', [
@@ -109,6 +109,29 @@ class PesananController extends Controller
             'pengaturan' => Pengaturan::first(),
             'title' => 'Detail Pesanan ' . $pesanan->kode
         ]);
+    }
+
+    public function simpanUlasan(Request $request, $id)
+    {
+        $validasi = $request->validate([
+            'bintang' => 'required|integer|between:1,5',
+            'pesan' => 'required|string|max:1000',
+        ]);
+
+        DB::transaction(function () use ($request, $id, $validasi) {
+            $pesanan = Pesanan::where('user_id', $request->user()->id)
+                ->lockForUpdate()
+                ->findOrFail($id);
+
+            abort_unless($pesanan->bisa_diulas, 403, 'Ulasan hanya dapat diberikan untuk pesanan yang sudah selesai.');
+
+            $pesanan->ulasan()->updateOrCreate([], [
+                'bintang' => $validasi['bintang'],
+                'pesan' => $validasi['pesan'],
+            ]);
+        });
+
+        return back()->with('success', 'Ulasan pesanan berhasil disimpan.');
     }
 
     public function hapusRiwayat(Request $request, $id)

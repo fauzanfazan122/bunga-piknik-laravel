@@ -80,4 +80,29 @@
             </table>
         </div>
     </section>
+    <section class="card admin-card mt-4">
+        <div class="card-header d-flex justify-content-between align-items-center py-3">
+            <div class="fw-semibold">10 ulasan terbaru</div>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th class="ps-3">Pelanggan</th><th>Pesanan</th><th>Penilaian</th><th>Pesan</th><th>Tanggal</th></tr></thead>
+                <tbody>
+                    @forelse ($ulasanTerbaru as $ulasan)
+                        <tr>
+                            <td class="ps-3">{{ $ulasan->pesanan?->pelanggan?->nama ?? '-' }}</td>
+                            <td><a href="{{ route('admin.transaksi.show', $ulasan->pesanan_id) }}">{{ $ulasan->pesanan?->kode ?? '-' }}</a></td>
+                            <td class="text-warning text-nowrap" aria-label="{{ $ulasan->bintang }} dari 5 bintang">
+                                @for ($bintang = 1; $bintang <= 5; $bintang++)<i class="bi {{ $bintang <= $ulasan->bintang ? 'bi-star-fill' : 'bi-star' }}"></i>@endfor
+                            </td>
+                            <td class="ulasan-tabel-pesan">{{ $ulasan->pesan }}</td>
+                            <td class="text-nowrap">{{ $ulasan->created_at->format('d M Y') }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="text-center text-secondary py-4">Belum ada ulasan.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </section>
 @endsection

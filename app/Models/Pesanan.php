@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pesanan extends Model
@@ -37,6 +38,24 @@ class Pesanan extends Model
     public function detail(): HasMany
     {
         return $this->hasMany(DetailPesanan::class, 'pesanan_id');
+    }
+
+    public function ulasan(): HasOne
+    {
+        return $this->hasOne(Ulasan::class, 'pesanan_id');
+    }
+
+    public function getBisaDiulasAttribute(): bool
+    {
+        if ($this->status_pembayaran !== 'terverifikasi') {
+            return false;
+        }
+
+        $statusTersimpan = $this->attributes['status'] ?? null;
+
+        return $this->jenis === 'penyewaan'
+            ? $statusTersimpan === 'sudah_dikembalikan'
+            : $statusTersimpan === 'selesai';
     }
 
     public function getStatusAttribute(): ?string

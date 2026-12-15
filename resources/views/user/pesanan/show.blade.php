@@ -221,6 +221,35 @@
                         Customer Service</a>
                 </div>
             </div>
+            @if ($pesanan->bisa_diulas)
+                <section class="card shadow-sm mt-4">
+                    <div class="card-header bg-primary-subtle fw-semibold py-3"><i class="bi bi-star me-2"></i>Ulasan Pesanan</div>
+                    <div class="card-body p-3 p-md-4">
+                        @if ($pesanan->ulasan)
+                            <p class="small text-secondary">Anda sudah memberikan ulasan. Anda dapat memperbaruinya di bawah.</p>
+                        @endif
+                        <form method="POST" action="{{ route('pesanan.ulasan', $pesanan->id) }}">
+                            @csrf
+                            <fieldset class="mb-3">
+                                <legend class="form-label fw-semibold">Penilaian bintang</legend>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @for ($bintang = 1; $bintang <= 5; $bintang++)
+                                        <input class="btn-check" type="radio" name="bintang" id="bintang{{ $bintang }}" value="{{ $bintang }}" @checked((string) old('bintang', $pesanan->ulasan?->bintang) === (string) $bintang) required>
+                                        <label class="btn btn-outline-warning review-star-choice" for="bintang{{ $bintang }}" aria-label="{{ $bintang }} bintang">
+                                            @for ($ikon = 1; $ikon <= $bintang; $ikon++)<i class="bi bi-star-fill"></i>@endfor
+                                        </label>
+                                    @endfor
+                                </div>
+                                @error('bintang')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
+                            </fieldset>
+                            <label for="pesanUlasan" class="form-label fw-semibold">Pesan</label>
+                            <textarea id="pesanUlasan" name="pesan" rows="4" maxlength="1000" class="form-control @error('pesan') is-invalid @enderror" required>{{ old('pesan', $pesanan->ulasan?->pesan) }}</textarea>
+                            @error('pesan')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <button type="submit" class="btn btn-primary w-100 mt-3"><i class="bi bi-send me-2"></i>{{ $pesanan->ulasan ? 'Perbarui ulasan' : 'Kirim ulasan' }}</button>
+                        </form>
+                    </div>
+                </section>
+            @endif
         </aside>
     </div>
 @endsection

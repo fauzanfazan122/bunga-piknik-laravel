@@ -93,8 +93,43 @@
                     alt="Bucket mawar merah muda yang dibungkus kertas" class="home-rental-image" loading="lazy"></div>
         </div>
     </section>
-    <section class="text-center py-3 mb-4"><span class="home-section-kicker">BUNGA PIKNIK</span>
-        <h2 class="h3 fw-bold">Temukan bunga untuk cerita Anda</h2>
-        <p class="text-secondary mb-0">Pilih rangkaian favorit, lalu kami bantu siapkan pesanan Anda.</p>
+
+    <section class="home-reviews mb-5" aria-labelledby="judulUlasan">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+            <div><span class="home-section-kicker">CERITA PELANGGAN</span>
+                <h2 class="h2 fw-bold mb-0" id="judulUlasan">Ulasan dari pelanggan</h2>
+            </div>
+            <span class="small text-secondary">Ulasan pesanan yang sudah selesai</span>
+        </div>
+        @if ($ulasanTerbaru->isNotEmpty())
+            <div class="ulasan-carousel">
+                <div class="ulasan-track {{ $ulasanTerbaru->count() >= 3 ? 'ulasan-track-berjalan' : '' }}">
+                    @foreach ([false, true] as $salinan)
+                        @if (!$salinan || $ulasanTerbaru->count() >= 3)
+                            <div class="ulasan-group" @if ($salinan) aria-hidden="true" @endif>
+                                @foreach ($ulasanTerbaru as $ulasan)
+                                    <article class="card home-review-card h-100">
+                                        <div class="card-body d-flex flex-column p-4">
+                                            <div class="text-warning mb-3" aria-label="{{ $ulasan->bintang }} dari 5 bintang">
+                                                @for ($bintang = 1; $bintang <= 5; $bintang++)
+                                                    <i class="bi {{ $bintang <= $ulasan->bintang ? 'bi-star-fill' : 'bi-star' }}"></i>
+                                                @endfor
+                                            </div>
+                                            <p class="home-review-message mb-4">“{{ $ulasan->pesan }}”</p>
+                                            <div class="mt-auto">
+                                                <div class="fw-semibold">{{ $ulasan->pesanan?->pelanggan?->nama ?? 'Pelanggan' }}</div>
+                                                <div class="small text-secondary">{{ $ulasan->created_at->format('d M Y') }}</div>
+                                            </div>
+                                        </div>
+                                    </article>
+                                @endforeach
+                            </div>
+                        @endif
+                    @endforeach
+                </div>
+            </div>
+        @else
+            <div class="card"><div class="card-body text-center text-secondary py-5">Ulasan pelanggan akan tampil di sini.</div></div>
+        @endif
     </section>
 @endsection

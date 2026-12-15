@@ -348,3 +348,9 @@
     border: 1px solid var(--bs-border-color);
     border-radius: 0.75rem;
 }
+
+.ulasan-tabel-pesan {
+    min-width: 220px;
+    max-width: 420px;
+    white-space: normal;
+}

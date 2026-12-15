@@ -49,6 +49,7 @@ Route::middleware('pelanggan')->group(function () {
     Route::post('pesanan/{id}/batal', [PesananController::class, 'batal'])->name('pesanan.batal');
     Route::post('pesanan/{id}/setujui-ongkir', [PesananController::class, 'setujuiOngkir'])->name('pesanan.setujui-ongkir');
     Route::post('pesanan/{id}/bukti', [PesananController::class, 'kirimBukti'])->name('pesanan.kirim-bukti');
+    Route::post('pesanan/{id}/ulasan', [PesananController::class, 'simpanUlasan'])->name('pesanan.ulasan');
     Route::get('pesanan/{id}/bukti', [PesananController::class, 'lihatBukti'])->name('pesanan.unduh-bukti');
     Route::get('pesanan/{id}/ktp', [PesananController::class, 'lihatKtp'])->name('pesanan.ktp');
     Route::get('profil', [ProfilController::class, 'edit'])->name('profil.edit');

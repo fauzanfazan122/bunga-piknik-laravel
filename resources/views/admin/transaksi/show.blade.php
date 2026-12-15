@@ -11,6 +11,19 @@
         <section class="card admin-card mb-3"><div class="card-header fw-semibold py-3">Produk {{ $pesanan->jenis === 'penyewaan' ? 'yang Disewa' : 'yang Dipesan' }}</div><div class="table-responsive"><table class="table mb-0"><thead><tr><th class="ps-3">Produk</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th></tr></thead><tbody>@foreach ($pesanan->detail as $item)<tr><td class="ps-3">{{ $item->nama_produk }}</td><td>Rp {{ number_format($item->harga, 0, ',', '.') }}</td><td>{{ $item->jumlah }}</td><td>Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td></tr>@endforeach</tbody></table></div>
             <div class="p-3 ms-auto" style="max-width:360px"><div class="d-flex justify-content-between"><span>Subtotal</span><span>Rp {{ number_format($pesanan->subtotal, 0, ',', '.') }}</span></div><div class="d-flex justify-content-between"><span>Biaya antar</span><span>{{ $pesanan->metode_pengiriman === 'diantar' && $pesanan->status_pengantaran === 'menunggu_konfirmasi' ? 'Menunggu konfirmasi' : 'Rp ' . number_format($pesanan->biaya_pengiriman, 0, ',', '.') }}</span></div><div class="d-flex justify-content-between border-top mt-2 pt-2 fw-semibold"><span>Total</span><span>{{ $pesanan->metode_pengiriman === 'diantar' && $pesanan->status_pengantaran === 'menunggu_konfirmasi' ? 'Menunggu konfirmasi' : 'Rp ' . number_format($pesanan->total, 0, ',', '.') }}</span></div></div>
         </section>
+        @if ($pesanan->ulasan)
+            <section class="card admin-card mb-3">
+                <div class="card-header fw-semibold py-3">Ulasan Pelanggan</div>
+                <div class="card-body">
+                    <div class="text-warning mb-2" aria-label="{{ $pesanan->ulasan->bintang }} dari 5 bintang">
+                        @for ($bintang = 1; $bintang <= 5; $bintang++)<i class="bi {{ $bintang <= $pesanan->ulasan->bintang ? 'bi-star-fill' : 'bi-star' }}"></i>@endfor
+                        <span class="text-body ms-2">{{ $pesanan->ulasan->bintang }}/5</span>
+                    </div>
+                    <p class="mb-1">{{ $pesanan->ulasan->pesan }}</p>
+                    <small class="text-secondary">{{ $pesanan->ulasan->created_at->format('d M Y, H:i') }}</small>
+                </div>
+            </section>
+        @endif
         @if ($pesanan->metode_pengiriman === 'diantar')
             <section class="card admin-card mb-3"><div class="card-header fw-semibold py-3">Konfirmasi biaya antar</div><div class="card-body">
                 @if ($pesanan->status_pengantaran === 'menunggu_konfirmasi' && $pesanan->status !== 'dibatalkan')
