@@ -36,7 +36,7 @@
                 @yield('content')
             </main>
 
-            <footer class="px-4 py-3 text-secondary small">© 2026 Bunga Piknik. Semua hak dilindungi.</footer>
+            <footer class="px-4 py-3 text-secondary small">© 2026 Bunga Piknik - Tim IT Fauzan</footer>
         </div>
     </div>
 

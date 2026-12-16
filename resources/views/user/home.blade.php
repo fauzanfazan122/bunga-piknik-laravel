@@ -85,8 +85,8 @@
                 <h2 class="display-6 fw-bold">Satu sentuhan bunga, suasana yang berbeda.</h2>
                 <p class="text-secondary fs-5 mb-4">Lihat pilihan bouquet sewa untuk pernikahan, pemotretan, dan perayaan
                     Anda. Biaya antar akan dikonfirmasi admin sebelum pembayaran.</p>
-                <a href="{{ route('produk', ['jenis' => 'penyewaan']) }}"
-                    class="btn btn-primary align-self-start">Jelajahi pilihan sewa</a>
+                <a href="{{ route('produk', ['jenis' => 'penyewaan']) }}" class="btn btn-primary align-self-start">Jelajahi
+                    pilihan sewa</a>
             </div>
             <div class="col-lg-5 home-rental-visual"><img
                     src="https://images.unsplash.com/photo-1680563899402-26c3a712831f?auto=format&amp;fit=crop&amp;w=1200&amp;q=85"
@@ -96,7 +96,8 @@
 
     <section class="home-reviews mb-5" aria-labelledby="judulUlasan">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
-            <div><span class="home-section-kicker">CERITA PELANGGAN</span>
+            <div text-center>
+                <span class="home-section-kicker">TESTIMONI</span>
                 <h2 class="h2 fw-bold mb-0" id="judulUlasan">Ulasan dari pelanggan</h2>
             </div>
             <span class="small text-secondary">Ulasan pesanan yang sudah selesai</span>
@@ -110,15 +111,19 @@
                                 @foreach ($ulasanTerbaru as $ulasan)
                                     <article class="card home-review-card h-100">
                                         <div class="card-body d-flex flex-column p-4">
-                                            <div class="text-warning mb-3" aria-label="{{ $ulasan->bintang }} dari 5 bintang">
+                                            <div class="text-warning mb-3"
+                                                aria-label="{{ $ulasan->bintang }} dari 5 bintang">
                                                 @for ($bintang = 1; $bintang <= 5; $bintang++)
-                                                    <i class="bi {{ $bintang <= $ulasan->bintang ? 'bi-star-fill' : 'bi-star' }}"></i>
+                                                    <i
+                                                        class="bi {{ $bintang <= $ulasan->bintang ? 'bi-star-fill' : 'bi-star' }}"></i>
                                                 @endfor
                                             </div>
                                             <p class="home-review-message mb-4">“{{ $ulasan->pesan }}”</p>
                                             <div class="mt-auto">
-                                                <div class="fw-semibold">{{ $ulasan->pesanan?->pelanggan?->nama ?? 'Pelanggan' }}</div>
-                                                <div class="small text-secondary">{{ $ulasan->created_at->format('d M Y') }}</div>
+                                                <div class="fw-semibold">
+                                                    {{ $ulasan->pesanan?->pelanggan?->nama ?? 'Pelanggan' }}</div>
+                                                <div class="small text-secondary">{{ $ulasan->created_at->format('d M Y') }}
+                                                </div>
                                             </div>
                                         </div>
                                     </article>
@@ -129,7 +134,9 @@
                 </div>
             </div>
         @else
-            <div class="card"><div class="card-body text-center text-secondary py-5">Ulasan pelanggan akan tampil di sini.</div></div>
+            <div class="card">
+                <div class="card-body text-center text-secondary py-5">Ulasan pelanggan akan tampil di sini.</div>
+            </div>
         @endif
     </section>
 @endsection
