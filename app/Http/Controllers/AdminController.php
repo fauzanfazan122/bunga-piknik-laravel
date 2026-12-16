@@ -11,6 +11,7 @@ use App\Models\Pengaturan;
 use App\Models\Pesanan;
 use App\Models\User;
 use App\Models\Ulasan;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -478,6 +479,7 @@ class AdminController extends Controller
 
     private function tampilkanFileLokal(string $path, string $folder)
     {
+        /** @var FilesystemAdapter $disk */
         $disk = Storage::disk('local');
         abort_unless($path === $folder . '/' . basename($path), 404);
         abort_unless($disk->exists($path), 404);
